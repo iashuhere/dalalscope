@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-27T04:11:58Z",
+ "updatedAt": "2026-11-29T12:11:54Z",
  "items": [
   {
    "id": "2026-11-27-sebi-ipo-grey-market-premium",
@@ -11,6 +11,17 @@
    "srcName": "Kotak Neo News",
    "srcUrl": "https://www.kotakneo.com/news/regulations/sebi-targets-ipo-grey-market-premium-platforms-by-curbing-broker-and-intermediary-revenue/",
    "addedAt": "2026-11-27T04:11:58Z"
+  },
+  {
+   "id": "2026-11-25-sebi-kyc-data-kra-onboarding",
+   "d": "2026-11-25",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI centralises extra KYC details at KRAs so new brokers stop re-asking",
+   "body": "From 24 December 2026, brokers must upload income band, occupation, FATCA, PEP status and CKYC ID to KYC agencies within 3 working days, and a new broker must reuse them instead of asking again. Aadhaar-verified mobiles need no re-check.",
+   "srcName": "CorpLawUpdates",
+   "srcUrl": "https://www.corplawupdates.in/updates/sebi-kra-client-onboarding-simplification-circular-2026",
+   "addedAt": "2026-11-29T12:11:54Z"
   },
   {
    "id": "2026-11-17-sebi-mtf-free-float-limits",
