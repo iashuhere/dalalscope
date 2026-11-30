@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-11-29T12:11:54Z",
+ "updatedAt": "2026-11-30T13:15:49Z",
  "items": [
+  {
+   "id": "2026-11-30-groww-top-fo-broker-share",
+   "d": "2026-11-30",
+   "who": "Groww",
+   "tag": "Market share",
+   "title": "Groww passes Zerodha as the largest broker for active F&O traders",
+   "body": "NSE data for the September quarter of FY27 shows Groww with about 9.8 lakh transacting derivatives traders, 27.8% of the 35.3 lakh total. Zerodha is now second and Angel One third.",
+   "srcName": "Analytics Insight",
+   "srcUrl": "https://www.analyticsinsight.net/news/groww-overtakes-zerodha-to-become-indias-biggest-fo-broker",
+   "addedAt": "2026-11-30T13:15:49Z"
+  },
   {
    "id": "2026-11-27-sebi-ipo-grey-market-premium",
    "d": "2026-11-27",
