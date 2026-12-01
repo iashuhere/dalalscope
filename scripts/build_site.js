@@ -57,7 +57,7 @@ const REPORT_URL = CONFIG.contactEmail ? 'mailto:' + CONFIG.contactEmail + '?sub
   : REPO_URL ? REPO_URL + '/issues/new?title=' + encodeURIComponent('Wrong rate: ') : '';
 const REPORT_ATTRS = REPORT_URL.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"';
 function siteLinks(root) {
-  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`]
+  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`]
     .concat(REPORT_URL ? [`<li><a href="${esc(REPORT_URL)}"${REPORT_ATTRS}>Report a wrong rate</a></li>`] : [])
     .concat(CONFIG.contactEmail ? [`<li><a href="mailto:${esc(CONFIG.contactEmail)}">Contact</a></li>`] : []).join('');
 }
@@ -1637,6 +1637,103 @@ for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.
 for (const f of fs.readdirSync(DATA)) if (f.endsWith('.json')) w('data/' + f, read(path.join(DATA, f)));
 groups.forEach((g) => w('brokers/' + g.slug + '/index.html', brokerPage(g)));
 w('assets/engine.js', engineAsset);
+
+/* ---------- broker charges report: a citable summary built from the live data ---------- */
+function barChart(rows, opt) {
+  /* rows: [{label, tax, broker}] in display order; stacked horizontal bars, taxes first */
+  const W = 560, L = 112, R = 58, rowH = 26, top = 8, max = Math.max.apply(null, rows.map((r) => r.tax + r.broker)) * 1.02;
+  const H = top + rows.length * rowH + 30, sx = (v) => (W - L - R) * v / max;
+  const hot = opt.hot;
+  const bars = rows.map((r, i) => {
+    const y = top + i * rowH, t = r.tax + r.broker, c = r.broker > hot ? '#f59e0b' : '#22d3ee';
+    return `<text x="${L - 8}" y="${y + 17}" text-anchor="end" font-size="14" fill="currentColor">${esc(r.label)}</text>`
+      + `<rect x="${L}" y="${y + 4}" width="${sx(r.tax).toFixed(1)}" height="18" fill="#64748b" opacity="0.55"/>`
+      + `<rect x="${(L + sx(r.tax)).toFixed(1)}" y="${y + 4}" width="${sx(r.broker).toFixed(1)}" height="18" fill="${c}"/>`
+      + `<text x="${(L + sx(t) + 6).toFixed(1)}" y="${y + 17}" font-size="14" font-weight="700" fill="currentColor">${inr(t, 0)}</text>`;
+  }).join('');
+  const ly = top + rows.length * rowH + 18;
+  return `<figure class="rpt-fig" style="margin:1em 0"><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(opt.aria)}" style="max-width:${W}px;min-width:460px;font-family:inherit">${bars}`
+    + `<rect x="${L}" y="${ly - 10}" width="12" height="12" fill="#64748b" opacity="0.55"/><text x="${L + 18}" y="${ly}" font-size="13" fill="currentColor" opacity="0.8">Taxes and fees (same everywhere)</text>`
+    + `<rect x="${L + 250}" y="${ly - 10}" width="12" height="12" fill="#22d3ee"/><rect x="${L + 264}" y="${ly - 10}" width="12" height="12" fill="#f59e0b"/><text x="${L + 282}" y="${ly}" font-size="13" fill="currentColor" opacity="0.8">Broker’s charges</text></svg></div>`
+    + `<figcaption>${opt.caption}</figcaption></figure>`;
+}
+
+function reportPage() {
+  const root = '../';
+  const url = SITE_URL + 'report/';
+  const ym = RATES_DATE.split(' ').slice(1).join(' ');
+  /* one plan per broker: its first (default) plan, with an official rate card and a published DP charge */
+  const mains = groups.map((g) => g.plans[0]);
+  const deliv = (v) => mains.map((b) => ({ b, c: E.compute(b, 'del', v, v, 1, 1) })).filter((r) => r.c && r.b.src !== 'agg' && !r.c.dpMissing).sort((a, z) => a.c.total - z.c.total);
+  const small = deliv(10000), big = deliv(100000);
+  const tax10 = small[0].c.statutory, tax1L = big[0].c.statutory;
+  const pct = (x, v) => (x / v * 100).toFixed(2).replace(/0$/, '') + '%';
+  const s0 = small[0], sN = small[small.length - 1], b0 = big[0], bN = big[big.length - 1];
+  const freeDel = big.filter((r) => r.c.brok === 0).map((r) => r.b.name);
+  const flat20 = small.filter((r) => Math.abs(r.c.brok - 40) < 0.01).map((r) => r.b.name);
+  const chartRows = (rs) => rs.map((r) => ({ label: r.b.name, tax: r.c.statutory, broker: r.c.brokerSide }));
+  /* dated price changes, newest first */
+  const changes = [];
+  Object.keys(HIST).forEach((n) => (HIST[n].changes || []).forEach((c) => { if (c.d >= '2024-01') changes.push({ n, c }); }));
+  changes.sort((a, z) => (z.c.d > a.c.d ? 1 : -1));
+  const changeLis = changes.map(({ n, c }) => `<li style="margin:0 0 1em"><b><time datetime="${esc(c.d)}">${histDate(c.d)}</time> · ${esc(n)}.</b> ${esc(c.text)}${c.src ? ' <span class="fine">Source: ' + srcLink(c.src[0], c.src[1]) + '.</span>' : ''}</li>`).join('\n        ');
+  /* a year of charges per trader type: cheapest, two popular brokers, dearest */
+  const pick = (id) => BROKERS.find((b) => b.id === id);
+  const yRows = ACTIVITY.map((pr) => {
+    const rows = YEAR_ROWS[pr.id].filter((r) => r.b.src !== 'agg'), lo = rows[0], hi = rows[rows.length - 1];
+    const at = (b) => { const r = b && rows.find((x) => x.b === b); return r ? inr0(r.y) : '—'; };
+    return `<tr><th scope="row">${esc(pr.name)}<span style="display:block;font-size:.85em;font-weight:400;opacity:.75">${esc(pr.short)}</span></th><td>${inr0(lo.y)}<span style="display:block;font-size:.85em;font-weight:400;opacity:.75">${esc(fullName(lo.b))}</span></td><td>${at(pick('zerodha'))}</td><td>${at(pick('groww'))}</td><td>${inr0(hi.y)}<span style="display:block;font-size:.85em;font-weight:400;opacity:.75">${esc(fullName(hi.b))}</span></td></tr>`;
+  }).join('\n          ');
+  const opt = ACTIVITY.find((p) => p.id === 'opt'), optRows = YEAR_ROWS.opt.filter((r) => r.b.src !== 'agg');
+  const opt20 = optRows.find((r) => r.b.id === 'zerodha');
+  const findings = [
+    `<li><b>Small trades are where broker choice matters most.</b> Buying and selling ₹10,000 of shares costs ${inr(s0.c.total, 0)} at ${esc(s0.b.name)} and ${inr(sN.c.total, 0)} at ${esc(sN.b.name)}: ${pct(s0.c.total, 10000)} versus ${pct(sN.c.total, 10000)} of the trade. Taxes and exchange fees are only ${inr(tax10, 0)} of that, everywhere.</li>`,
+    `<li><b>At ₹1 lakh the gap looks smaller in percentage terms.</b> The same trade at ₹1 lakh costs ${inr(b0.c.total, 0)} to ${inr(bN.c.total, 0)}, of which ${inr(tax1L, 0)} is tax. Most comparisons use this size, which hides what flat fees do to small orders.</li>`,
+    flat20.length ? `<li><b>₹20 delivery fees fall hardest on small investors.</b> At ${esc(joinNames(flat20))}, even a ₹10,000 delivery order pays the full ₹20, so the round trip carries ₹40 of brokerage before GST and the DP charge.</li>` : '',
+    `<li><b>“Zero brokerage” on delivery is now the exception.</b> Of the ${big.length} brokers here with complete published charges, ${freeDel.length} charge nothing on delivery (${esc(joinNames(freeDel))}). Several that used to, stopped; see the timeline below.</li>`,
+    opt20 ? `<li><b>For options traders, brokerage still adds up.</b> ${esc(opt.who.charAt(0).toUpperCase() + opt.who.slice(1))} pays about ${inr0(optRows[0].y)} a year at ${esc(fullName(optRows[0].b))} and ${inr0(opt20.y)} at a ₹20-an-order broker such as Zerodha.</li>` : '',
+  ].join('\n        ');
+  const tableRows = small.map((r) => { const B = big.find((x) => x.b === r.b); return `<tr><th scope="row"><a href="${root}brokers/${groupOf(r.b).slug}/">${esc(r.b.name)}</a></th><td>${inr(r.c.total)}</td><td>${pct(r.c.total, 10000)}</td><td>${B ? inr(B.c.total) : '—'}</td><td>${B ? pct(B.c.total, 100000) : '—'}</td></tr>`; }).join('\n          ');
+  const cite = `DalalScope, “Indian Broker Charges Report”, ${ym}. ${url}`;
+  const body = `    <header class="bp-head">
+      <h1>Indian Broker Charges Report, ${esc(ym)}</h1>
+      <p class="lead">What a trade really costs at ${big.length} Indian stock brokers, why small investors pay the most for the same trade, and every price change since 2024, with sources. Built from DalalScope’s rate data, which is checked daily against each broker’s published charges page.</p>
+      <p class="checked">Rates checked ${RATES_DATE}. This page updates itself when a broker changes its prices.</p>
+    </header>
+    <section class="panel prose" aria-labelledby="r-key"><h2 id="r-key">Key findings</h2>
+      <ul>
+        ${findings}
+      </ul></section>
+    <section class="panel prose" aria-labelledby="r-small"><h2 id="r-small">What a ₹10,000 trade costs</h2>
+      <p>One delivery buy and one sell of ₹10,000 each, all charges included. The grey part is STT, stamp duty, exchange and SEBI fees and their GST, identical at every broker. The coloured part is brokerage, GST on it and the DP charge on the sell.</p>
+      ${barChart(chartRows(small), { hot: 60, aria: 'Cost of a ₹10,000 delivery buy and sell at each broker', caption: `₹10,000 delivery buy + sell. Default plan of each broker with a full published rate card. Rates checked ${RATES_DATE}. Source: DalalScope.` })}
+    </section>
+    <section class="panel prose" aria-labelledby="r-tab"><h2 id="r-tab">Small trade versus ₹1 lakh trade</h2>
+      <div class="table-scroll"><table class="ex-t"><thead><tr><th scope="col">Broker (default plan)</th><th scope="col">₹10,000 buy + sell</th><th scope="col">% of trade</th><th scope="col">₹1 lakh buy + sell</th><th scope="col">% of trade</th></tr></thead><tbody>
+          ${tableRows}
+      </tbody></table></div>
+      <p class="fine">${esc(joinNames(mains.filter((b) => b.src === 'agg').map((b) => b.name)))} ${mains.filter((b) => b.src === 'agg').length > 1 ? 'are' : 'is'} left out because the rates come from comparison sites, and ${esc(joinNames(mains.filter((b) => b.src !== 'agg' && !small.some((r) => r.b === b)).map((b) => b.name)))} because the DP charge isn’t published, which would understate the total.</p></section>
+    <section class="panel prose" aria-labelledby="r-year"><h2 id="r-year">A year of charges by type of trader</h2>
+      <div class="table-scroll"><table class="ex-t rpt-y"><thead><tr><th scope="col">Trader</th><th scope="col">Cheapest</th><th scope="col">Zerodha</th><th scope="col">Groww</th><th scope="col">Dearest</th></tr></thead><tbody>
+          ${yRows}
+      </tbody></table></div>
+      <p class="fine">Totals include all taxes and fees for the stated pattern over 12 months. Brokers whose rates come from comparison sites are left out.</p></section>
+    <section class="panel prose" aria-labelledby="r-chg"><h2 id="r-chg">Price changes since 2024</h2>
+      <ul class="rpt-chg" style="list-style:none;padding:0">
+        ${changeLis}
+      </ul></section>
+    <section class="panel prose" aria-labelledby="r-use"><h2 id="r-use">Using these numbers</h2>
+      <p>You are welcome to quote these figures and redraw the charts. Please credit and link DalalScope.</p>
+      <p class="formula">${esc(cite)}</p>
+      <ul>
+        <li>The method, every tax rate and a worked example are on <a href="${root}how-we-calculate/">How we calculate</a>.</li>
+        <li>The raw rate data is public: <a href="${root}data/brokers.json">brokers.json</a>${REPO_URL ? `, with the code on <a href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>` : ''}.</li>
+        ${CONFIG.contactEmail ? `<li>Questions or a different trade size for your story: <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.</li>` : ''}
+      </ul></section>`;
+  const desc = clip(`A ₹10,000 trade costs ${inr(s0.c.total, 0)} to ${inr(sN.c.total, 0)} depending on the broker. Costs at ${big.length} Indian brokers, yearly totals by trader type and every price change since 2024.`, 158);
+  return shell({ title: `Indian Broker Charges Report ${ym} | DalalScope`, desc, canonical: url, root, crumbs: 'Broker charges report', jsonld: [Object.assign(articleLD(`Indian Broker Charges Report, ${ym}`, url, '2026-12-01', latestDate('2026-12-01', istDate(status.ratesUpdatedAt || status.ratesCheckedAt || new Date().toISOString()))), {}), crumbLD('Broker charges report', url)], body });
+}
+
 w('assets/mini.js', miniSrc);
 w('cheapest-broker/index.html', cheapHub());
 CHEAP.forEach((c) => w(cheapUrl(c) + 'index.html', cheapPage(c)));
@@ -1646,13 +1743,14 @@ pairList.forEach((p) => w('compare/' + p.slug + '/index.html', vsPage(p)));
 w('404.html', notFound());
 w('about/index.html', aboutPage());
 w('how-we-calculate/index.html', methodPage());
+w('report/index.html', reportPage());
 w('feed.xml', rssFeed());
 if (CONFIG.indexNowKey) w(CONFIG.indexNowKey + '.txt', CONFIG.indexNowKey);
 w('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 /* lastmod per page: the same date as the page's dateModified (see CONTENT_REVISED above) */
 const lastRates = istDate(status.ratesUpdatedAt || status.ratesCheckedAt || new Date().toISOString());
 const allSegs = modSegs(E.SEGS);
-const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
+const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4'], [SITE_URL + 'report/', latestDate('2026-12-01', lastRates), 'weekly', '0.7']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
   .concat([[SITE_URL + 'cheapest-broker/', allSegs, 'weekly', '0.8']], CHEAP.map((c) => [SITE_URL + cheapUrl(c), modSegs(c.segs), 'weekly', '0.8']))
   .concat([[SITE_URL + 'compare/', allSegs, 'weekly', '0.7']], pairList.filter(indexedPair).map((p) => [SITE_URL + 'compare/' + p.slug + '/', modPair(p), 'weekly', '0.7']))
   .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7']]);
