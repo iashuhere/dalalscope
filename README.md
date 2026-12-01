@@ -1,11 +1,14 @@
 # DalalScope
 
+**Live site: [dalalscope.com](https://dalalscope.com)** · [Indian Broker Charges Report](https://dalalscope.com/report/)
+
 **What will your broker charge you?** Pick any NSE-listed stock and a quantity to see what 25 Indian broker plans charge for that exact trade: commission, GST, STT, exchange and SEBI fees, stamp duty and DP charges. DalalScope also ranks brokers by segment (F&O, currency, commodity), has a page for each broker's charges, and carries a broker news feed.
 
 ## How it is built
 
 `scripts/build_site.js` renders the site into `_site/` from `src/` and `data/` on every deploy:
 
+- `report/`: the Indian Broker Charges Report, a citable summary for press built from the same data: key findings, a ₹10,000 trade-cost chart, small vs ₹1 lakh costs, a year of charges by trader type and every dated price change since 2024
 - `about/`, `how-we-calculate/`: who runs the site, data sources, corrections, the full formula and a public log of rate changes (`data/changes.json`)
 - `feed.xml`: RSS feed of broker news; `<key>.txt`: IndexNow key (changed pages are submitted to Bing and other IndexNow engines after each deploy by `scripts/indexnow.js`)
 - `index.html`: the calculator, a rate-card table and FAQ (static HTML for search engines), with a starter list of popular stocks inline; the full list of every NSE stock loads in the background
