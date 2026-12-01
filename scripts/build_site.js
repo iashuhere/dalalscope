@@ -237,7 +237,7 @@ ${items.map(([q, a]) => `      <details class="panel"><summary><h3>${esc(q)}</h3
 const PROFILES = ['https://x.com/iashuhere', 'https://www.quora.com/profile/Ashok-Kumar-1023', 'https://github.com/iashuhere'];
 const ORG_PROFILES = ['https://x.com/dalalscope', 'https://www.linkedin.com/company/dalalscope/', 'https://www.facebook.com/profile.php?id=61596207647602'];
 const PERSON_LD = CONFIG.owner ? { '@context': 'https://schema.org', '@type': 'Person', '@id': SITE_URL + '#owner', name: CONFIG.owner, description: CONFIG.ownerNote || undefined, url: SITE_URL + 'about/', sameAs: PROFILES } : null;
-const ORG_LD = { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE_URL + '#org', name: BRAND, url: SITE_URL, logo: SITE_URL + 'assets/icon-512.png', description: 'Independent brokerage cost comparison for Indian stock traders.', email: CONFIG.contactEmail || undefined, founder: CONFIG.owner ? { '@type': 'Person', name: CONFIG.owner, url: SITE_URL + 'about/' } : undefined, sameAs: ORG_PROFILES.concat(REPO_URL ? [REPO_URL] : []).concat(PROFILES) };
+const ORG_LD = { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE_URL + '#org', name: BRAND, alternateName: ['Dalal Scope', 'dalalscope.com'], url: SITE_URL, logo: SITE_URL + 'assets/icon-512.png', description: 'Independent brokerage cost comparison for Indian stock traders.', email: CONFIG.contactEmail || undefined, founder: CONFIG.owner ? { '@type': 'Person', name: CONFIG.owner, url: SITE_URL + 'about/' } : undefined, sameAs: ORG_PROFILES.concat(REPO_URL ? [REPO_URL] : []).concat(PROFILES) };
 /* Page dates. Each page's dateModified (and sitemap lastmod) is the latest of: the last rewrite of its
    copy (CONTENT_REVISED), the last logged rate change that touches it, and for broker pages the newest
    news item about that broker. The daily check does not count, and one broker's rate change does not
@@ -268,11 +268,11 @@ const srcLinks = (b) => b.links.map((l) => `<a href="${esc(l[1])}" target="_blan
 function buildHome(preview) {
   const root = '';
   const items = faqItems();
-  const title = `Brokerage Calculator India: Compare ${BROKERS.length} Broker Plans | DalalScope`;
+  const title = `DalalScope: Brokerage Calculator India, Compare ${BROKERS.length} Broker Plans`;
   const desc = `Pick any NSE stock and quantity to see what Zerodha, Groww, Angel One, Upstox, Dhan and ${BROKERS.length - 5} more plans charge, with STT, GST, stamp duty and DP charges included.`;
   const jsonld = [
     ORG_LD,
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE_URL, inLanguage: 'en-IN', publisher: { '@id': SITE_URL + '#org' } },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, alternateName: ['Dalal Scope', 'dalalscope.com'], url: SITE_URL, inLanguage: 'en-IN', publisher: { '@id': SITE_URL + '#org' } },
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'DalalScope brokerage calculator', url: SITE_URL, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, description: desc },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
