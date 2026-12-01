@@ -53,7 +53,7 @@
     }
    },
    "notes": [
-    "Accounts that break the 50% cash-margin rule pay ₹40, not ₹20, per intraday F&O order from 1 Apr 2026. A debit balance adds ₹20 per order.",
+    "Accounts that break the 50% cash-margin rule with a cash shortfall above ₹5 lakh pay ₹40, not ₹20, per F&O order from 1 Apr 2026. A debit balance adds ₹20 per order.",
     "Free delivery is for individuals only; HUFs, firms and companies pay 0.1% or ₹20.",
     "Call & trade and auto square-off: ₹50 per order."
    ],

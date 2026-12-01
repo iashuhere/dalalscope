@@ -271,7 +271,7 @@
    "who": "Zerodha",
    "tag": "Pricing",
    "title": "₹40 per intraday F&O order for some Zerodha accounts",
-   "body": "Accounts that do not meet the 50% cash-margin requirement pay ₹40 instead of ₹20 per intraday F&O order. Equity delivery stays free.",
+   "body": "Accounts that break the 50% cash-margin requirement with a cash shortfall above ₹5 lakh pay ₹40 instead of ₹20 per F&O order. Equity delivery stays free.",
    "srcName": "Inc42",
    "srcUrl": "https://inc42.com/buzz/zerodha-raises-fo-charges-to-%E2%82%B940-per-order-for-certain-intraday-trades/",
    "addedAt": "2026-10-26T12:00:00Z"

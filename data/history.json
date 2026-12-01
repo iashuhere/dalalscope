@@ -41,10 +41,10 @@
     },
     {
      "d": "2026-04-01",
-     "text": "Accounts that fall short of the 50% cash-margin rule started paying ₹40 instead of ₹20 per intraday F&O order.",
+     "text": "Accounts that break the 50% cash-margin rule with a cash shortfall above ₹5 lakh started paying ₹40 instead of ₹20 per F&O order.",
      "src": [
-      "Inc42",
-      "https://inc42.com/buzz/zerodha-raises-fo-charges-to-%E2%82%B940-per-order-for-certain-intraday-trades/"
+      "Zerodha Z-Connect",
+      "https://zerodha.com/z-connect/general/clatification-on-additional-brokerage-fno-trades"
      ]
     }
    ]
