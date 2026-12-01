@@ -1422,7 +1422,10 @@ function vsPage(p) {
   const extraPlans = [p.A, p.B].filter((g) => g.plans.length > 1).map((g) => `<p class="fine">${esc(g.name)} also offers the ${esc(joinNames(g.plans.slice(1).map((x) => x.plan)))} plan, which changes some of these numbers. <a href="${root}brokers/${g.slug}/">See every ${esc(g.name)} plan</a>.</p>`).join('');
   const aggNote = [a, b].filter((x) => x.src === 'agg').map((x) => `<p class="fine">${esc(x.name)} does not publish its full rate card, so its rates come from comparison sites. Confirm with ${esc(x.name)} before opening an account.</p>`).join('');
   const related = pairList.filter((x) => x !== p && (x.A === p.A || x.B === p.A || x.A === p.B || x.B === p.B)).sort((x, y) => indexedPair(y) - indexedPair(x)).slice(0, 8);
-  const desc = clip(verdict.split(/(?<=\.) /)[0] + ' Brokerage, DP and AMC side by side, with real trade costs including STT and GST.', 158);
+  /* lead with the verdict sentence that names the brokers, so no two comparison pages share a description */
+  const vs = verdict.split(/(?<=\.) /);
+  const lead = vs[0].includes(A) ? vs[0] : vs.slice(0, 2).join(' ');
+  const desc = clip(lead + ' Brokerage, DP and AMC side by side, with real trade costs including STT and GST.', 158);
   const body = `    <header class="bp-head">
       <h1>${esc(A)} vs ${esc(B)}: which is cheaper?</h1>
       <p class="lead verdict">${esc(verdict)}</p>
