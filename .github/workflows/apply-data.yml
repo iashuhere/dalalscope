@@ -31,6 +31,11 @@ jobs:
       - name: Copy the data files from the run's branch and check them
         id: copy
         run: |
+          # The hourly run sometimes pushes twice to the same branch. The first job applies the
+          # newest data and deletes the branch, so the second finds it gone: nothing left to do.
+          if ! git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "Branch $BRANCH already applied and deleted; nothing to do"; exit 0
+          fi
           git fetch -q origin "$BRANCH"
           git checkout FETCH_HEAD -- data/news.json data/brokers.json data/status.json data/changes.json
           python3 scripts/update_data.py archive
