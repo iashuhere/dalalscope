@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-07-industry-nse-new-closing-timings",
+   "d": "2026-12-07",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "NSE moves the closing auction to 3:30-3:40 pm and stock F&O to 3:45 pm from today",
+   "body": "From 7 December the NSE closing auction runs 3:30-3:40 pm and stock derivatives trade until 3:45 pm, even on expiry. Index contracts expiring that day stop at 3:30 pm; other index F&O trade until 3:45 pm. The cash post-close session moves to 3:50-4:00 pm.",
+   "srcName": "NDTV Profit",
+   "srcUrl": "https://www.ndtvprofit.com/markets/nse-revises-market-timings-from-today-what-changes-for-stocks-and-f-o-traders-12427143",
+   "addedAt": "2026-12-07T07:12:31Z"
+  },
+  {
    "id": "2026-12-03-industry-bse-msci-india-derivatives",
    "d": "2026-12-03",
    "who": "Industry",
