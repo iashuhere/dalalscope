@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10T17:15:01Z",
+ "updatedAt": "2026-12-10T17:18:04Z",
  "items": [
   {
    "id": "2026-12-10-sebi-error-account-trade-profits",
@@ -10,7 +10,18 @@
    "body": "A 10 December consultation paper says net profits from liquidating retail clients' erroneous trades moved to a broker's error account should go to the exchange's Investor Protection Fund, while brokers keep bearing all losses. Comments are open until 31 December 2026.",
    "srcName": "SEBI",
    "srcUrl": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-review-of-financial-disincentives-w-r-t-error-account-transactions_106208.html",
-   "addedAt": "2026-12-10T17:15:01Z"
+   "addedAt": "2026-12-10T17:18:04Z"
+  },
+  {
+   "id": "2026-12-07-angel-one-november-orders-commodity-share",
+   "d": "2026-12-07",
+   "who": "Angel One",
+   "tag": "Market share",
+   "title": "Angel One's November orders hit a 25-month high as commodity share reaches 41.8%",
+   "body": "Angel One handled 146.9 million orders in November 2026, up 5.4% on October, and its client base rose to 4.1 crore. Its share of retail commodity turnover rose to 41.8%, while its F&O premium share slipped 1.15 points to 22.1%.",
+   "srcName": "Business Today",
+   "srcUrl": "https://www.businesstoday.in/markets/stocks/story/angel-one-logs-highest-order-volume-in-25-months-as-commodity-turnover-hits-record-high-in-november-571523-2026-12-07",
+   "addedAt": "2026-12-10T00:11:14Z"
   },
   {
    "id": "2026-12-07-industry-nse-new-closing-timings",
