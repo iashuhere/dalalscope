@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-10-sebi-error-account-trade-profits",
+   "d": "2026-12-10",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI proposes brokers hand error-trade profits to investor protection funds",
+   "body": "A 10 December consultation paper says net profits from liquidating retail clients' erroneous trades moved to a broker's error account should go to the exchange's Investor Protection Fund, while brokers keep bearing all losses. Comments are open until 31 December 2026.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-review-of-financial-disincentives-w-r-t-error-account-transactions_106208.html",
+   "addedAt": "2026-12-10T17:15:01Z"
+  },
+  {
    "id": "2026-12-07-angel-one-november-orders-commodity-share",
    "d": "2026-12-07",
    "who": "Angel One",
