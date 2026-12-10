@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-07T07:12:31Z",
+ "updatedAt": "2026-12-10T00:11:14Z",
  "items": [
+  {
+   "id": "2026-12-07-angel-one-november-orders-commodity-share",
+   "d": "2026-12-07",
+   "who": "Angel One",
+   "tag": "Market share",
+   "title": "Angel One's November orders hit a 25-month high as commodity share reaches 41.8%",
+   "body": "Angel One handled 146.9 million orders in November 2026, up 5.4% on October, and its client base rose to 4.1 crore. Its share of retail commodity turnover rose to 41.8%, while its F&O premium share slipped 1.15 points to 22.1%.",
+   "srcName": "Business Today",
+   "srcUrl": "https://www.businesstoday.in/markets/stocks/story/angel-one-logs-highest-order-volume-in-25-months-as-commodity-turnover-hits-record-high-in-november-571523-2026-12-07",
+   "addedAt": "2026-12-10T00:11:14Z"
+  },
   {
    "id": "2026-12-07-industry-nse-new-closing-timings",
    "d": "2026-12-07",
