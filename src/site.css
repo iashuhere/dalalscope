@@ -605,3 +605,62 @@ a.mark:hover small { color: var(--trace); }
   .ex-t.gt.yr-t { font-size: 0.8rem; }
   .ex-t.gt.yr-t td b { font-size: 0.95rem; }
 }
+
+/* broker switch savings calculator (/switch/) */
+.sw-f { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.sw-broker { align-self: flex-start; width: 100%; max-width: 360px; }
+.sw-pre { display: flex; flex-direction: column; gap: 6px; }
+.sw-pre .lab { font-family: var(--f-hud); font-weight: 600; font-size: 0.92rem; color: var(--dim); }
+.sw-pre .chips button { font-size: 0.95rem; padding: 5px 12px; }
+.sw-acts { display: flex; flex-direction: column; gap: 10px; border-top: 1px dashed var(--edge-hi); padding-top: 12px; }
+.sw-row { display: grid; grid-template-columns: minmax(0, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.sw-lab { display: flex; flex-direction: column; gap: 1px; align-self: center; min-width: 0; }
+.sw-lab b { font-family: var(--f-hud); font-size: 1.12rem; color: var(--ink); }
+.sw-lab small { color: var(--dim); font-size: 0.82rem; }
+@media (max-width: 760px) {
+  .sw-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--edge); }
+  .sw-lab { grid-column: 1 / -1; }
+  .sw-pad { display: none; }
+}
+.sw-res { display: flex; flex-direction: column; gap: 14px; }
+.sw-res > h2 { margin-bottom: -4px; }
+#sw-out { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sw-v .w2 { font-size: 1.6rem; }
+.sw-bars { display: flex; flex-direction: column; gap: 8px; }
+.sw-bar { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.sw-bl { font-family: var(--f-hud); font-weight: 600; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-bt { height: 14px; background: var(--well); border: 1px solid var(--edge); }
+.sw-bt i { display: block; height: 100%; }
+.sw-bar.me .sw-bt i { background: var(--alert); opacity: 0.85; }
+.sw-bar.best .sw-bt i { background: var(--trace); box-shadow: var(--glow); }
+.sw-bar b { font-family: var(--f-hud); font-size: 1.15rem; min-width: 6.5rem; text-align: right; }
+@media (max-width: 560px) { .sw-bar { grid-template-columns: minmax(0, 1fr) auto; } .sw-bt { grid-column: 1 / -1; grid-row: 2; } }
+.sw-rank { margin: 0; color: var(--dim); }
+.sw-rank b { color: var(--ink); }
+.sw-h3 { font-size: 1.15rem; margin: 4px 0 -4px; }
+.sw-t .sw-rk { color: var(--dim); width: 2rem; }
+.sw-t th small { display: block; color: var(--dim); font-weight: 400; }
+.sw-t .sw-you { color: var(--lock); font-weight: 600; }
+.sw-t tr.sw-me > * { background: var(--lock-soft); }
+.sw-t tr.sw-gap td { text-align: center; color: var(--dim); padding: 2px; }
+.sw-t .sw-amc { font-size: 0.85rem; color: var(--dim); min-width: 9rem; }
+.sw-t .sw-amc-m { display: none; }
+@media (max-width: 640px) { .sw-t th.sw-amc-h, .sw-t td.sw-amc { display: none; } .sw-t .sw-amc-m { display: block; } .ex-t.gt.sw-t th, .ex-t.gt.sw-t td { padding: 8px 5px; } }
+.sw-pos { color: var(--trace); font-weight: 600; }
+.sw-neg { color: var(--alert); }
+.sw-share { border: 1px solid var(--edge-hi); background: var(--trace-soft); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.sw-share .sw-h3 { margin: 0; }
+.sw-card { margin: 0; font-size: 1rem; }
+.sw-url { display: block; margin-top: 4px; font-size: 0.85rem; color: var(--dim); word-break: break-all; }
+.sw-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw-btn { all: unset; cursor: pointer; font-family: var(--f-hud); font-weight: 700; font-size: 0.98rem; letter-spacing: 0.02em; padding: 7px 14px; border: 1px solid var(--trace); color: var(--trace); }
+.sw-btn:hover { background: var(--trace); color: var(--on-trace); }
+.sw-btn:focus-visible { outline: 2px solid var(--lock); outline-offset: 2px; }
+.g-cta { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; text-decoration: none; color: var(--ink); border-color: var(--edge-hi); }
+.g-cta:hover { border-color: var(--trace); box-shadow: var(--glow); }
+.g-cta .g-k { font-family: var(--f-hud); font-weight: 600; color: var(--dim); }
+.g-cta b { font-family: var(--f-hud); font-size: 1.45rem; line-height: 1.15; color: var(--trace); }
+.g-cta b::after { content: " \2192"; }
+.g-cta .g-v { color: var(--dim); }
+.sw-cta { margin: 0; }
+.sw-cta a { font-family: var(--f-hud); font-weight: 700; font-size: 1.1rem; }

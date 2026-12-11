@@ -57,7 +57,7 @@ const REPORT_URL = CONFIG.contactEmail ? 'mailto:' + CONFIG.contactEmail + '?sub
   : REPO_URL ? REPO_URL + '/issues/new?title=' + encodeURIComponent('Wrong rate: ') : '';
 const REPORT_ATTRS = REPORT_URL.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"';
 function siteLinks(root) {
-  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`]
+  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}switch/">Switch savings calculator</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`]
     .concat(REPORT_URL ? [`<li><a href="${esc(REPORT_URL)}"${REPORT_ATTRS}>Report a wrong rate</a></li>`] : [])
     .concat(CONFIG.contactEmail ? [`<li><a href="mailto:${esc(CONFIG.contactEmail)}">Contact</a></li>`] : []).join('');
 }
@@ -363,6 +363,7 @@ function brokerPage(g) {
     </header>
     ${miniCalc(g.plans, `${g.name} brokerage calculator`)}
     ${fitSection(g, root, rest)}
+    <p class="sw-cta"><a href="${root}switch/#b=${encodeURIComponent(g.plans[0].id)}&amp;del=4x50000&amp;intra=10x100000&amp;opt=20x10000x1">With ${esc(g.name)}? See how much you’d save by switching →</a></p>
       ${planBlocks}
     ${stockExample(g, groups.indexOf(g))}
     ${brokerHistory(g, root)}
@@ -576,7 +577,7 @@ function miniCalc(plans, title) {
     </section>`;
 }
 
-function guidePage({ title, desc, canonical, root, jsonld, crumbs, body, calc, noindex }) {
+function guidePage({ title, desc, canonical, root, jsonld, crumbs, body, calc, noindex, scripts }) {
   const trail = crumbs.map(([n, href]) => href ? `<li><a href="${href}">${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`).join('');
   return head({ title, desc, canonical, root, jsonld, noindex }) + `<body data-root="${root}">
 <div class="wrap page">
@@ -588,7 +589,7 @@ ${body}
   <footer><p>Rates come from each broker’s published charges page and change often; your contract note is the final word. DalalScope compares published prices; it is not investment advice.</p><ul class="foot-site">${siteLinks(root)}<li><a href="${root}">Brokerage calculator</a></li></ul></footer>
 </div>
 ${THEME_JS}
-${calc ? calcScripts(root) : ''}
+${calc ? calcScripts(root) : ''}${scripts || ''}
 </body>
 </html>
 `;
@@ -1503,6 +1504,63 @@ function cryptoCosts(v) {
     return { e, fees, tds, total: fees + tds };
   }).sort((a, b) => a.total - b.total);
 }
+/* --- "How much would you save by switching broker?" --- */
+const SW = require(path.join(SRC, 'switch.js'));
+const switchSrc = read(path.join(SRC, 'switch.js'));
+const SW_V = hash(switchSrc);
+function switchPage() {
+  const root = '../';
+  const url = SITE_URL + 'switch/';
+  const plans = BROKERS.map((b) => ({ id: b.id, name: b.name, plan: b.plan, slug: groupOf(b).slug, r: b.r, dp: b.dp, amc: b.amc }));
+  const start = SW.PRESETS.mix, startId = 'zerodha';
+  const opts = plans.slice().sort((a, z) => SW.label(a).localeCompare(SW.label(z))).map((p) => `<option value="${esc(p.id)}"${p.id === startId ? ' selected' : ''}>${esc(SW.label(p))}</option>`).join('');
+  const row = (sg) => {
+    const a = start[sg.k];
+    return `<div class="sw-row"><div class="sw-lab"><b>${sg.label}</b><small>${sg.hint}</small></div>
+          <label>Trades a month<input name="${sg.k}n" type="number" inputmode="numeric" min="0" step="1" value="${a[0]}"></label>
+          <label>${sg.unit}<input name="${sg.k}v" type="number" inputmode="decimal" min="0" step="any" value="${a[1]}"></label>
+          ${sg.lots ? `<label>Lots per trade<input name="${sg.k}l" type="number" inputmode="numeric" min="1" step="1" value="${a[2]}"></label>` : '<span class="sw-pad" aria-hidden="true"></span>'}</div>`;
+  };
+  /* figures for the FAQ, worked out from today's rate cards */
+  const yr = (key) => { const pr = SW.PRESETS[key]; const r = plans.map((p) => SW.yearOf(E.compute, p, pr)).filter((y) => !y.missing.length).map((y) => y.total).sort((a, z) => a - z); return [r[0], r[r.length - 1]]; };
+  const [oLo, oHi] = yr('options'), [iLo, iHi] = yr('investor'), [dLo, dHi] = yr('intraday');
+  const r0 = (n) => inr(Math.round(n), 0);
+  const qa = [
+    ['Is it worth switching stock broker to save on charges?', `It depends on how much you trade. For an investor who buys and sells \u20B950,000 of shares four times a month, a year of charges ranges from ${r0(iLo)} to ${r0(iHi)} across the plans DalalScope compares. For an intraday trader doing 20 round trips of \u20B91 lakh a month it ranges from ${r0(dLo)} to ${r0(dHi)}, and for an options trader doing 40 round trips at \u20B910,000 premium from ${r0(oLo)} to ${r0(oHi)}. The more often you trade, the more the choice of broker matters.`],
+    ['What does this calculator include?', 'Brokerage on both sides of each trade, 18% GST, STT, exchange transaction charges, the SEBI fee, stamp duty and, when you sell delivery shares, the broker\u2019s DP charge. Demat account maintenance (AMC) is listed separately as each broker publishes it, because it is charged whether or not you trade. Margin interest, pledge fees and account-opening offers are not included.'],
+    ['Do I have to move my shares if I open an account with another broker?', 'No. You can keep your existing demat account and its shares, and trade new positions through the new broker. If you do want everything in one place, shares can be moved to the new demat account through your depository (CDSL or NSDL); your current broker may charge a fee for each holding transferred.'],
+    ['Does DalalScope earn money if I switch?', 'No. DalalScope has no affiliate links and no broker pays to be listed, so the ranking only reflects published charges.'],
+  ];
+  const data = { plans, site: root };
+  const body = `    <header class="bp-head">
+      <h1>How much would you save by switching broker?</h1>
+      <p class="lede">Pick your broker and tell us how you trade. DalalScope prices a year of those trades at all ${BROKERS.length} plans, with STT, GST, exchange fees, stamp duty and DP charges included, and shows what you would save.</p>
+      ${byline(root, 'Rate cards checked ' + RATES_DATE)}
+    </header>
+    <section class="panel sw-in" aria-labelledby="sw-h">
+      <h2 id="sw-h">Your broker and your trades</h2>
+      <form id="sw" class="mc-f sw-f" novalidate>
+        <label class="sw-broker">Your broker<select name="broker">${opts}</select></label>
+        <div class="sw-pre"><span class="lab">How you trade</span><div class="chips" role="group" aria-label="Example traders">${Object.keys(SW.PRESETS).map((k) => `<button type="button" data-preset="${k}" aria-pressed="${k === 'mix'}">${SW.PRESETS[k].name}</button>`).join('')}</div></div>
+        <div class="sw-acts">
+          ${SW.SEGS.map(row).join('\n          ')}
+        </div>
+      </form>
+    </section>
+    <section class="panel sw-res" aria-labelledby="sw-rh">
+      <h2 id="sw-rh">Your result</h2>
+      <div id="sw-out" aria-live="polite">${SW.render(E.compute, plans, startId, start, root)}</div>
+      <p class="fine">Trading charges only, for twelve months of the trades above, at each broker\u2019s published rates. Your contract note is the final word. This is a cost comparison, not investment advice.</p>
+      <script type="application/json" id="sw-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+    </section>
+    ${faqBlock(qa)}`;
+  const jsonld = [
+    { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Broker switch savings calculator', url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@id': SITE_URL + '#org' }, description: 'Prices a year of your trades at ' + BROKERS.length + ' Indian broker plans and shows how much you would save by switching.' },
+    crumbsLD([['Switch savings calculator', url]]), faqLD(qa)];
+  return guidePage({ title: `Broker Switch Calculator: How Much Would You Save? (${MONTH_YEAR}) | ${BRAND}`, desc: `Pick your broker and how you trade. See a year of charges at all ${BROKERS.length} Indian broker plans, including STT, GST and DP charges, and how much you would save by switching.`, canonical: url, root, jsonld, body, crumbs: [['Switch savings calculator', null]],
+    scripts: `\n<script src="${root}assets/engine.js?v=${ENG_V}" defer></script>\n<script src="${root}assets/switch.js?v=${SW_V}" defer></script>` });
+}
+
 function cryptoPage() {
   const root = '../';
   const url = SITE_URL + 'crypto/';
@@ -1570,6 +1628,7 @@ function guidesSection(root) {
   return `  <section class="guides" id="guides" aria-labelledby="gd-h">
     <div class="sec-head"><h2 id="gd-h">Cheapest broker by segment</h2><p>Who costs least right now on a typical trade, with every tax and fee included. Rankings update whenever a broker changes its rates.</p></div>
     <ul class="g-grid">${tiles}</ul>
+    <a class="g-cta panel" href="${root}switch/"><span class="g-k">Already have a broker?</span><b>See how much you’d save by switching</b><span class="g-v">Pick your broker and how you trade. A year of your charges at all ${BROKERS.length} plans, side by side.</span></a>
     <nav aria-label="Popular comparisons"><p class="foot-h">Popular comparisons</p><ul class="cmp-links">${FEATURED.map((p) => `<li><a href="${root}compare/${p.slug}/">${esc(p.A.name)} vs ${esc(p.B.name)}</a></li>`).join('')}<li><a href="${root}compare/">All ${pairList.length} comparisons</a></li><li><a href="${root}crypto/">Crypto exchange fees</a></li></ul></nav>
   </section>`;
 }
@@ -1739,6 +1798,8 @@ w('cheapest-broker/index.html', cheapHub());
 CHEAP.forEach((c) => w(cheapUrl(c) + 'index.html', cheapPage(c)));
 w('compare/index.html', compareHub());
 w('crypto/index.html', cryptoPage());
+w('switch/index.html', switchPage());
+w('assets/switch.js', switchSrc);
 pairList.forEach((p) => w('compare/' + p.slug + '/index.html', vsPage(p)));
 w('404.html', notFound());
 w('about/index.html', aboutPage());
@@ -1753,7 +1814,7 @@ const allSegs = modSegs(E.SEGS);
 const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4'], [SITE_URL + 'report/', latestDate('2026-12-01', lastRates), 'weekly', '0.7']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
   .concat([[SITE_URL + 'cheapest-broker/', allSegs, 'weekly', '0.8']], CHEAP.map((c) => [SITE_URL + cheapUrl(c), modSegs(c.segs), 'weekly', '0.8']))
   .concat([[SITE_URL + 'compare/', allSegs, 'weekly', '0.7']], pairList.filter(indexedPair).map((p) => [SITE_URL + 'compare/' + p.slug + '/', modPair(p), 'weekly', '0.7']))
-  .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7']]);
+  .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7'], [SITE_URL + 'switch/', latestDate('2026-12-11', lastRates), 'weekly', '0.8']]);
 w('urls.txt', urls.map((u) => u[0]).join('\n') + '\n');
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d, f, p]) => `  <url><loc>${esc(u)}</loc><lastmod>${d}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 w('manifest.webmanifest', JSON.stringify({ name: 'DalalScope brokerage calculator', short_name: BRAND, start_url: './', scope: './', display: 'standalone', background_color: '#061020', theme_color: '#061020', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'assets/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 1));
