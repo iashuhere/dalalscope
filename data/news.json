@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10T17:18:04Z",
+ "updatedAt": "2026-12-11T06:11:22Z",
  "items": [
   {
    "id": "2026-12-10-sebi-error-account-trade-profits",
@@ -11,6 +11,17 @@
    "srcName": "SEBI",
    "srcUrl": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-review-of-financial-disincentives-w-r-t-error-account-transactions_106208.html",
    "addedAt": "2026-12-10T17:18:04Z"
+  },
+  {
+   "id": "2026-12-07-zerodha-kite-auto-exchange-baskets",
+   "d": "2026-12-07",
+   "who": "Zerodha",
+   "tag": "New product",
+   "title": "Zerodha's Kite adds auto NSE/BSE exchange choice and revamped basket orders",
+   "body": "Kite's new Auto option sends CNC market sell orders from holdings to whichever of NSE or BSE shows the better estimated price across the top five bids. Revamped baskets on Kite web allow editing, auto-splitting of large F&O orders and show estimated charges.",
+   "srcName": "Zerodha Z-Connect",
+   "srcUrl": "https://zerodha.com/z-connect/business-updates/zerodha-monthly-update-november-2026",
+   "addedAt": "2026-12-11T06:11:22Z"
   },
   {
    "id": "2026-12-07-angel-one-november-orders-commodity-share",
