@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-13T06:11:22Z",
+ "updatedAt": "2026-12-15T18:11:23Z",
  "items": [
+  {
+   "id": "2026-12-15-sebi-dormant-demat-accounts-freeze",
+   "d": "2026-12-15",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI proposes 24-month dormancy and a five-year debit freeze for demat accounts",
+   "body": "A 14 December consultation paper would mark demat accounts dormant after 24 months without activity (now 12), freeze debits after five years and close zero-balance accounts idle for seven years. Reactivation would need in-person or video verification; comments are due 4 January 2027.",
+   "srcName": "Upstox News",
+   "srcUrl": "https://upstox.com/news/personal-finance/financial-regulations/sebi-proposes-new-rules-for-dormant-demat-trading-accounts-6-key-proposals-investors-should-know/article-205056/",
+   "addedAt": "2026-12-15T18:11:23Z"
+  },
   {
    "id": "2026-12-10-sebi-error-account-trade-profits",
    "d": "2026-12-10",
