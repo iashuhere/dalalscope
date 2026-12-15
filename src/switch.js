@@ -120,7 +120,8 @@
     var form = document.getElementById('sw'), out = document.getElementById('sw-out'), dataEl = document.getElementById('sw-data');
     if (!form || !out || !dataEl) return;
     var D = JSON.parse(dataEl.textContent), plans = D.plans, site = D.site;
-    var f = form.elements;
+    var f = form.elements, up = document.getElementById('sw-up'), msg = document.getElementById('sw-msg');
+    var stmt = null, pending = null; /* a tradebook read on this device, and a file waiting for its columns to be picked */
     function prof() {
       var p = {};
       SEGS.forEach(function (s) { p[s.k] = [Math.max(0, +f[s.k + 'n'].value || 0), Math.max(0, +f[s.k + 'v'].value || 0), s.lots ? Math.max(1, +f[s.k + 'l'].value || 1) : 1]; });
@@ -128,20 +129,69 @@
     }
     function setProf(p) { SEGS.forEach(function (s) { f[s.k + 'n'].value = p[s.k][0]; f[s.k + 'v'].value = p[s.k][1]; if (s.lots) f[s.k + 'l'].value = p[s.k][2] || 1; }); }
     function pressed(key) { [].forEach.call(form.querySelectorAll('[data-preset]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === key)); }); }
-    function draw() { out.innerHTML = render(compute, plans, f.broker.value, prof(), site); }
+    function draw() { out.innerHTML = stmt && root.DSStatement ? root.DSStatement.render(compute, plans, f.broker.value, stmt, site) : render(compute, plans, f.broker.value, prof(), site); }
+    function say(html, cls) { if (!msg) return; msg.className = 'sw-msg' + (cls ? ' ' + cls : ''); msg.innerHTML = html || ''; }
+    function drop() { stmt = null; pending = null; if (f.file) f.file.value = ''; say(''); if (up) up.classList.remove('on'); form.classList.remove('has-file'); }
+    function lib() {
+      if (root.DSStatement) return Promise.resolve(root.DSStatement);
+      return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = D.stmt; s.onload = function () { root.DSStatement ? ok(root.DSStatement) : no(); }; s.onerror = no; document.head.appendChild(s); });
+    }
+    function toResult() { var sec = out.closest('section') || out; var r = sec.getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.top < 0) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+    function use(m, note) {
+      stmt = m; pending = null;
+      if (m.broker && plans.some(function (p) { return p.id === m.broker; })) f.broker.value = m.broker;
+      pressed(''); if (up) up.classList.add('on'); form.classList.add('has-file'); say(note, 'ok'); draw(); toResult();
+    }
+    function readNote(L, m) {
+      var names = m.files.length ? m.files.map(esc).join(' and ') : 'your file';
+      var who = m.broker ? plans.filter(function (p) { return p.id === m.broker; })[0] : null;
+      return 'Read <b>' + m.nTrades.toLocaleString('en-IN') + ' trade' + (m.nTrades === 1 ? '' : 's') + '</b> from ' + names + '. ' + (who ? 'It looks like a ' + esc(who.name) + ' tradebook, so we picked ' + esc(who.name) + ' above. ' : 'Check that the broker above is the one this file came from. ') +
+        'Nothing has left this device. <button type="button" class="sw-lnk" data-act="clear">Clear</button>';
+    }
+    function load(files) {
+      if (!files || !files.length) return;
+      say('Reading ' + esc([].map.call(files, function (x) { return x.name; }).join(', ')) + '…');
+      lib().then(function (L) {
+        return L.readFiles(files).then(function (r) {
+          if (r.model) use(r.model, readNote(L, r.model));
+          else if (r.needMap) { stmt = null; pending = r.needMap; say(L.mapForm(r.needMap), 'map'); }
+          else say(esc(L.errText(r.error)), 'bad');
+        }, function (e) { say(esc(L.errText(e)), 'bad'); });
+      }, function () { say('The file reader didn’t load. Check your connection and try again.', 'bad'); });
+    }
     var start = decode(location.hash, plans);
     if (start) { f.broker.value = start.id; setProf(start.prof); pressed(''); draw(); }
-    form.addEventListener('input', function (e) { if (e.target.name !== 'broker') pressed(''); draw(); });
-    form.addEventListener('change', draw);
+    var inUp = function (el) { return up && up.contains(el); };
+    form.addEventListener('input', function (e) {
+      if (inUp(e.target)) return;
+      if (e.target.name !== 'broker') { pressed(''); if (stmt) drop(); }
+      draw();
+    });
+    form.addEventListener('change', function (e) { if (e.target.name === 'file') { load(e.target.files); return; } if (!inUp(e.target)) draw(); });
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-preset]'); if (!b) return;
-      var p = PRESETS[b.getAttribute('data-preset')]; setProf(p); pressed(b.getAttribute('data-preset')); draw();
+      var b = e.target.closest('[data-preset]');
+      if (b) { if (stmt) drop(); var p = PRESETS[b.getAttribute('data-preset')]; setProf(p); pressed(b.getAttribute('data-preset')); draw(); return; }
+      var a = e.target.closest('[data-act]'); if (!a || !inUp(a)) return;
+      var act = a.getAttribute('data-act');
+      if (act === 'sample') { lib().then(function (L) { use(L.sampleModel(new Date().toISOString().slice(0, 10)), 'Showing a <b>made-up year</b> of trades: some delivery, intraday most days and Nifty options. Add your own tradebook to see yours. <button type="button" class="sw-lnk" data-act="clear">Clear</button>'); }); }
+      else if (act === 'clear') { drop(); draw(); }
+      else if (act === 'map' && pending) { var L = root.DSStatement, r = L.applyMap(pending, msg); if (r.model) use(r.model, readNote(L, r.model)); else say('<p>' + esc(L.errText(r.error)) + '</p>' + L.mapForm(pending), 'map'); }
     });
+    /* drop a file anywhere on the page */
+    var depth = 0, hasFiles = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
+    document.addEventListener('dragenter', function (e) { if (!hasFiles(e)) return; depth++; if (up) up.classList.add('drag'); });
+    document.addEventListener('dragleave', function () { if (--depth <= 0) { depth = 0; if (up) up.classList.remove('drag'); } });
+    document.addEventListener('dragover', function (e) { if (hasFiles(e)) e.preventDefault(); });
+    document.addEventListener('drop', function (e) { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; if (up) up.classList.remove('drag'); load(e.dataTransfer.files); });
     out.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-act="copy"]'); if (!b) return;
+      var t = e.target.closest('[data-act]'); if (!t) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'toest' && stmt) { var p = root.DSStatement.toProfile(stmt); drop(); setProf(p); draw(); var fp = document.querySelector('.sw-pre'); if (fp) fp.scrollIntoView({ block: 'start' }); return; }
+      if (act === 'clear') { drop(); draw(); return; }
+      if (act !== 'copy') return;
       var box = out.querySelector('.sw-share'), link = box.getAttribute('data-link');
-      var done = function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1800); };
+      var done = function () { t.textContent = 'Link copied'; setTimeout(function () { t.textContent = 'Copy link'; }, 1800); };
       try { navigator.clipboard.writeText(link).then(done, function () { selectUrl(box); }); } catch (err) { selectUrl(box); }
     });
     function selectUrl(box) { var u = box.querySelector('.sw-url'), r = document.createRange(); r.selectNodeContents(u); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }

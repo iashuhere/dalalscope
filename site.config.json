@@ -10,7 +10,8 @@
   "analytics": {
     "cloudflareToken": "e167bf92fc434a26a9673882fcda003a",
     "goatcounterCode": "",
-    "googleTagId": "GTM-WZF37L9N"
+    "googleTagId": "GTM-WZF37L9N",
+    "consent": "opt-in"
   },
   "announcement": {
     "id": "switch-2026-12",

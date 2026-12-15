@@ -57,7 +57,7 @@ const REPORT_URL = CONFIG.contactEmail ? 'mailto:' + CONFIG.contactEmail + '?sub
   : REPO_URL ? REPO_URL + '/issues/new?title=' + encodeURIComponent('Wrong rate: ') : '';
 const REPORT_ATTRS = REPORT_URL.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"';
 function siteLinks(root) {
-  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}switch/">Switch savings calculator</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`]
+  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}switch/">Switch savings calculator</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`, `<li><a href="${root}privacy/">Privacy</a></li>`].concat(CONSENT ? ['<li><button type="button" class="foot-btn" data-ck-open>Cookie settings</button></li>'] : [])
     .concat(REPORT_URL ? [`<li><a href="${esc(REPORT_URL)}"${REPORT_ATTRS}>Report a wrong rate</a></li>`] : [])
     .concat(CONFIG.contactEmail ? [`<li><a href="mailto:${esc(CONFIG.contactEmail)}">Contact</a></li>`] : []).join('');
 }
@@ -124,6 +124,7 @@ const THEME_JS = "<script>(function(){var r=document.documentElement;function p(
 const MARK_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="var(--trace)" stroke-width="1.6"/><path d="M16 2v7M16 23v7M2 16h7M23 16h7" stroke="var(--trace)" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="var(--lock)"/></svg>';
 
 /* analytics: Cloudflare (cookieless) and, when googleTagId is set, Google Analytics 4 (sets first-party cookies) */
+const CONSENT = !!(CONFIG.analytics && CONFIG.analytics.consent === 'opt-in' && CONFIG.analytics.googleTagId);
 function analyticsTags(preview) {
   const a = CONFIG.analytics || {};
   if (preview) return '';
@@ -134,7 +135,13 @@ function analyticsTags(preview) {
      The library is fetched after the page's load event so it never competes with the page itself. */
   if (a.googleTagId && /^(GTM|GT|G)-[A-Z0-9]+$/.test(a.googleTagId)) {
     const id = a.googleTagId, lib = id.startsWith('GTM-') ? 'gtm.js' : 'gtag/js';
-    t += `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${id.startsWith('G-') ? `gtag('config','${id}');` : ''}addEventListener('load',function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/${lib}?id=${id}';document.head.appendChild(s)});</script>\n`;
+    if (CONSENT) {
+      /* Google Consent Mode v2, basic: nothing is requested from Google and no cookie is set until the visitor allows it.
+         Ads storage is never granted. Saying no later turns storage off again and deletes the _ga cookies. */
+      t += `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});(function(){var K='ds-consent',on=false;function load(){if(on)return;on=true;gtag('consent','update',{analytics_storage:'granted'});gtag('js',new Date());${id.startsWith('G-') ? `gtag('config','${id}');` : ''}var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/${lib}?id=${id}';document.head.appendChild(s)}function wipe(){var h=location.hostname.replace(/^www\\./,'');document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^_ga/.test(n))['','; domain='+h,'; domain=.'+h].forEach(function(d){document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+d})})}window.dsConsent={get:function(){try{return localStorage.getItem(K)}catch(e){return null}},set:function(v){try{localStorage.setItem(K,v)}catch(e){}if(v==='yes')load();else{gtag('consent','update',{analytics_storage:'denied'});wipe()}}};if(dsConsent.get()==='yes'){if(document.readyState==='complete')load();else addEventListener('load',load)}})();</script>\n`;
+    } else {
+      t += `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${id.startsWith('G-') ? `gtag('config','${id}');` : ''}addEventListener('load',function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/${lib}?id=${id}';document.head.appendChild(s)});</script>\n`;
+    }
   }
   return t;
 }
@@ -427,6 +434,7 @@ function aboutPage() {
     </header>
     <section class="panel prose" aria-labelledby="ab-ind"><h2 id="ab-ind">Independent and free</h2>
       <p>DalalScope is not owned by, paid by or affiliated with any broker, exchange or regulator. There are no referral links, paid placements or ads, and brokers are ranked by cost alone.</p>
+      <p>There are no accounts either. The calculators run on your device, and nothing you type or add to them is sent to DalalScope. <a href="${root}privacy/">How DalalScope handles privacy</a>.</p>
       <p>${who} The code and every data file are public${REPO_URL ? ` on <a href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>` : ''}, so anyone can check how a number was worked out.</p></section>
     <section class="panel prose" aria-labelledby="ab-why"><h2 id="ab-why">Why this exists</h2>
       <p>India has added crores of first-time investors in the last few years. Most of us start the same way: download an app, see “zero brokerage” in the ad, and tap buy. Then the contract note arrives, and the “free” trade has STT, exchange charges, stamp duty, GST and a DP charge on it. None of that is hidden exactly, but it is spread across rate cards, circulars and fine print that a new investor has no reason to have read.</p>
@@ -443,6 +451,87 @@ function aboutPage() {
     <section class="panel prose" aria-labelledby="ab-nfa"><h2 id="ab-nfa">Not investment advice</h2>
       <p>DalalScope compares published prices to help you understand costs. It does not recommend brokers, stocks or trades. Some plans are only for new accounts or need a paid subscription; check the broker’s terms before you open an account.</p></section>`;
   return shell({ title: 'About DalalScope: Independent Brokerage Comparison for India', desc: 'Who runs DalalScope, where its stock prices and broker rates come from, how often they are checked, and how to report a wrong rate.', canonical: url, root, crumbs: 'About', jsonld: [ORG_LD].concat(PERSON_LD ? [PERSON_LD] : []).concat([{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About DalalScope', url, about: { '@id': SITE_URL + '#org' } }, crumbLD('About', url)]), body });
+}
+
+function privacyPage() {
+  const root = '../';
+  const url = SITE_URL + 'privacy/';
+  const UPDATED = '2026-12-14';
+  const mail = CONFIG.contactEmail ? `<a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>` : 'the contact address in the footer';
+  const ico = {
+    user: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" /><path d="M3 3l18 18" />',
+    device: '<rect x="6" y="2.5" width="12" height="19" rx="2" /><path d="M9.5 12v-1.5a2.5 2.5 0 0 1 5 0V12" /><rect x="9" y="12" width="6" height="4.5" />',
+    tag: '<path d="M3 12V4h8l10 10-7 7z" /><circle cx="7.5" cy="8.5" r="1.4" /><path d="M3 21 21 3" />',
+    count: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />'
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+  const promises = [
+    ['user', 'No account. Ever.', 'You never give us your name, email, phone number, PAN or broker login. There is nothing to sign up for.'],
+    ['device', 'Your trades stay on your device.', 'The calculators and the tradebook check run in your browser. What you type and the files you add are never sent to us.'],
+    ['tag', 'Nothing to sell.', 'No ads, no referral links, no data deals. We don’t sell or share data with brokers, advertisers or anyone else.'],
+    ['count', 'We count visits. That’s all.', 'A cookie-free counter shows us which pages help people. Google Analytics runs only if you allow it. Neither sees your trades, your files or your name.']
+  ];
+  const services = [
+    ['Google Analytics, only if you allow it', 'Nothing at all unless you choose “Allow analytics” in the cookie banner. If you do: the pages you view, how you arrived (for example from a search engine), your device and browser type, rough location (city or region) and time on page. It then sets first-party cookies to tell a new visit from a returning one. Google says Analytics doesn’t log or store IP addresses.', 'To learn which pages are useful', 'https://policies.google.com/privacy'],
+    ['Cloudflare Web Analytics', 'Page views and how fast pages load. It uses no cookies, and Cloudflare says it doesn’t fingerprint visitors.', 'To keep the site fast', 'https://www.cloudflare.com/privacypolicy/'],
+    ['Google Fonts', 'The site’s lettering loads from Google, so Google’s servers receive that request: your IP address, the page and your browser type. It sets no cookies.', 'To show the site’s typefaces', 'https://developers.google.com/fonts/faq/privacy'],
+    ['GitHub Pages, our host', 'GitHub keeps server logs, including visitor IP addresses, for security.', 'To serve the site and keep it safe', 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'],
+    ['Email, only if you write to us', 'Your email address and your message.', 'To reply to you. Nothing else.', '']
+  ];
+  const body = `    <header class="bp-head pv-hero">
+      <h1>Your trades are yours.<br>We keep it that way.</h1>
+      <p class="lead">DalalScope is built to know as little about you as possible. No accounts. No ads. No selling data. The calculators run on your device, and what you put into them stays there.</p>
+      <p class="checked">Privacy at DalalScope · Last updated ${fmtISODate(UPDATED)}</p>
+    </header>
+    <ul class="pv-grid" aria-label="Our privacy promises">
+      ${promises.map(([k, h, t]) => `<li class="panel pv-c">${svg(k)}<h2>${h}</h2><p>${t}</p></li>`).join('\n      ')}
+    </ul>
+    <section class="panel prose pv-sec" aria-labelledby="pv-tb"><h2 id="pv-tb">Your tradebook never leaves your device</h2>
+      <p>The <a href="${root}switch/">switch calculator</a> can price a year of your real trades. Here is exactly what happens when you add your tradebook.</p>
+      <ol class="pv-steps">
+        <li><b>You pick a file.</b> Your browser opens it on your device, the same way it shows a photo you choose to attach.</li>
+        <li><b>The maths happens right there.</b> DalalScope’s code, already loaded in the page, reads the trades and prices them at every plan inside your browser.</li>
+        <li><b>Nothing goes out.</b> There is no hidden upload. DalalScope is a set of plain web pages on GitHub Pages, with no server of ours that could receive a file.</li>
+        <li><b>Close the tab, and it’s gone.</b> The file isn’t saved anywhere, not even in your browser.</li>
+      </ol>
+      <p class="pv-proof"><b>Check it yourself.</b> Open the switch calculator, let it load, then turn off your internet and add your file. It still works, because nothing needs to leave your device.${REPO_URL ? ` The site’s code is also <a href="${REPO_URL}" target="_blank" rel="noopener">public on GitHub</a>, so anyone can read exactly what it does.` : ''}</p>
+      <p>One thing to know: if you share a result from the switch calculator, the estimate in it (your broker and average trade sizes, never your trades) is written into the link itself. Anyone who opens the link can see it, so share it like anything else you post.</p>
+    </section>
+    <section class="panel prose pv-sec" aria-labelledby="pv-do"><h2 id="pv-do">What we do collect</h2>
+      <p>Like most websites, DalalScope relies on a few outside services. This is everything they receive when you visit.</p>
+      <div class="table-scroll"><table class="ex-t pv-t"><thead><tr><th scope="col">Service</th><th scope="col">What it receives</th><th scope="col">Why</th></tr></thead><tbody>
+        ${services.map(([s, w, y, l]) => `<tr><th scope="row">${l ? `<a href="${l}" target="_blank" rel="noopener">${s}</a>` : s}</th><td data-l="What it receives">${w}</td><td data-l="Why">${y}</td></tr>`).join('\n        ')}
+      </tbody></table></div>
+      <p>None of these services ever receives your tradebook, your trades or the numbers you type into the calculators.</p>
+    </section>
+    <section class="panel prose pv-sec" aria-labelledby="pv-local"><h2 id="pv-local">What stays in your browser</h2>
+      <p>To save you retyping, a few choices are remembered in your browser’s own storage. They stay on your device and never reach us.</p>
+      <ul>
+        <li>Light or dark theme.</li>
+        <li>The stock, quantity and trade type you last used on the home page calculator.</li>
+        <li>The segments and trade sizes you picked to compare.</li>
+        <li>Whether you’ve seen the quick tour or closed the announcement bar.</li>
+        <li>Your cookie choice, so we don’t ask again on every page.</li>
+      </ul>
+      <p>Clearing this site’s data in your browser removes all of them.</p>
+    </section>
+    <section class="panel prose pv-sec" aria-labelledby="pv-never"><h2 id="pv-never">What we never collect</h2>
+      <ul class="pv-never">
+        <li>Your tradebook, or any trade in it</li>
+        <li>The numbers you type into the calculators</li>
+        <li>Your name, phone number, PAN, Aadhaar, bank details or broker login</li>
+        <li>Anything to sell to brokers, advertisers or data companies</li>
+      </ul>
+    </section>
+    <section class="panel prose pv-sec" aria-labelledby="pv-choice"><h2 id="pv-choice">Your choices</h2>
+      <p>Google Analytics, and its cookies, run only if you choose “Allow analytics” in the cookie banner. Until you do, nothing is sent to Google Analytics. Change your mind any time with Cookie settings at the bottom of every page; saying no switches it off and deletes its cookies.</p>
+      ${CONSENT ? '<p><button type="button" class="sw-btn" data-ck-open>Change cookie settings</button></p>' : ''}
+      <p>Everything on DalalScope works the same whatever you choose, and with cookies blocked, tracking protection on or an ad blocker running. To switch off Google Analytics on every site you visit, Google offers an <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out browser add-on</a>.</p>
+    </section>
+    <section class="panel prose pv-sec" aria-labelledby="pv-q"><h2 id="pv-q">Questions and changes</h2>
+      <p>Write to ${mail} with any question about privacy. If this page changes, the date at the top changes too${REPO_URL ? `, and every earlier version stays public in the site’s <a href="${REPO_URL}/commits/main" target="_blank" rel="noopener">history on GitHub</a>` : ''}.</p>
+    </section>`;
+  return shell({ title: 'Privacy: Your Trades Stay on Your Device | DalalScope', desc: 'DalalScope runs its calculators on your device. No accounts, no ads, no selling data, and your tradebook is never uploaded. Here is everything the site does and doesn’t collect.', canonical: url, root, crumbs: 'Privacy', jsonld: [ORG_LD, { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Privacy at DalalScope', url, dateModified: UPDATED, about: { '@id': SITE_URL + '#org' } }, crumbLD('Privacy', url)], body });
 }
 
 function methodPage() {
@@ -1508,6 +1597,8 @@ function cryptoCosts(v) {
 const SW = require(path.join(SRC, 'switch.js'));
 const switchSrc = read(path.join(SRC, 'switch.js'));
 const SW_V = hash(switchSrc);
+const stmtSrc = read(path.join(SRC, 'statement.js'));
+const ST_V = hash(stmtSrc);
 function switchPage() {
   const root = '../';
   const url = SITE_URL + 'switch/';
@@ -1529,19 +1620,46 @@ function switchPage() {
     ['Is it worth switching stock broker to save on charges?', `It depends on how much you trade. For an investor who buys and sells \u20B950,000 of shares four times a month, a year of charges ranges from ${r0(iLo)} to ${r0(iHi)} across the plans DalalScope compares. For an intraday trader doing 20 round trips of \u20B91 lakh a month it ranges from ${r0(dLo)} to ${r0(dHi)}, and for an options trader doing 40 round trips at \u20B910,000 premium from ${r0(oLo)} to ${r0(oHi)}. The more often you trade, the more the choice of broker matters.`],
     ['What does this calculator include?', 'Brokerage on both sides of each trade, 18% GST, STT, exchange transaction charges, the SEBI fee, stamp duty and, when you sell delivery shares, the broker\u2019s DP charge. Demat account maintenance (AMC) is listed separately as each broker publishes it, because it is charged whether or not you trade. Margin interest, pledge fees and account-opening offers are not included.'],
     ['Do I have to move my shares if I open an account with another broker?', 'No. You can keep your existing demat account and its shares, and trade new positions through the new broker. If you do want everything in one place, shares can be moved to the new demat account through your depository (CDSL or NSDL); your current broker may charge a fee for each holding transferred.'],
+    ['Can I use my actual trades instead of an estimate?', 'Yes. Download your tradebook or trade history from your broker as a CSV or Excel file and add it on this page, and every order in it is priced at each plan. Same-day buys and sells of a stock count as intraday, the way exchanges treat them, and the DP charge is counted once per stock on each day you sell delivery shares.'],
+    ['Is my tradebook safe to add here?', 'Yes. Your browser reads the file and every calculation runs on your device. Nothing from it is uploaded, stored or sent to DalalScope or anyone else, and once the page has loaded it works with your internet switched off. Like most sites, DalalScope counts page visits, but that never includes your file or your trades. The privacy page lists everything the site does and doesn’t collect.'],
     ['Does DalalScope earn money if I switch?', 'No. DalalScope has no affiliate links and no broker pays to be listed, so the ranking only reflects published charges.'],
   ];
-  const data = { plans, site: root };
+  const data = { plans, site: root, stmt: `${root}assets/statement.js?v=${ST_V}` };
   const body = `    <header class="bp-head">
       <h1>How much would you save by switching broker?</h1>
-      <p class="lede">Pick your broker and tell us how you trade. DalalScope prices a year of those trades at all ${BROKERS.length} plans, with STT, GST, exchange fees, stamp duty and DP charges included, and shows what you would save.</p>
+      <p class="lede">Pick your broker, then add your tradebook or tell us how you trade. DalalScope prices those trades at all ${BROKERS.length} plans, with STT, GST, exchange fees, stamp duty and DP charges included, and shows what you would save.</p>
       ${byline(root, 'Rate cards checked ' + RATES_DATE)}
     </header>
     <section class="panel sw-in" aria-labelledby="sw-h">
       <h2 id="sw-h">Your broker and your trades</h2>
       <form id="sw" class="mc-f sw-f" novalidate>
         <label class="sw-broker">Your broker<select name="broker">${opts}</select></label>
-        <div class="sw-pre"><span class="lab">How you trade</span><div class="chips" role="group" aria-label="Example traders">${Object.keys(SW.PRESETS).map((k) => `<button type="button" data-preset="${k}" aria-pressed="${k === 'mix'}">${SW.PRESETS[k].name}</button>`).join('')}</div></div>
+        <div class="sw-up" id="sw-up">
+          <div class="sw-up-t"><b>Use your real trades. Privately.</b><span>Add your tradebook or trade history (CSV or Excel) and every order in it is priced at all ${BROKERS.length} plans.</span></div>
+          <div class="sw-up-a">
+            <label class="sw-btn sw-file">Choose file<input type="file" name="file" accept=".csv,.xlsx,.xls,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" multiple></label>
+            <span class="sw-or">or drop it here</span>
+            <button type="button" class="sw-lnk" data-act="sample">Try a made-up example</button>
+          </div>
+          <div class="sw-pv" role="note" aria-label="Privacy">
+            <p class="sw-pv-h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="7" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Your trades never leave your device.</p>
+            <ul class="sw-pv-l">
+              <li><b>Never uploaded.</b><span>Your browser reads the file right here.</span></li>
+              <li><b>Never stored.</b><span>Close the tab and it’s gone.</span></li>
+              <li><b>Never tracked.</b><span>Nothing from your file reaches us, our analytics or anyone else.</span></li>
+            </ul>
+            <p class="sw-pv-p">Don’t take our word for it: once this page has loaded, switch off your internet and add your file. It still works. <a href="${root}privacy/">Our privacy promise</a></p>
+          </div>
+          <details class="sw-how"><summary>Where to download your tradebook</summary><ul>
+            <li><b>Zerodha:</b> Console → Reports → Tradebook. Pick a segment and up to a year, then download CSV. Do it for Equity and for F&amp;O and add both files.</li>
+            <li><b>Groww:</b> Profile → Reports → Transaction report → Order history (Excel).</li>
+            <li><b>Angel One:</b> Account → Trades and charges → Download trade history.</li>
+            <li><b>Upstox:</b> the Trade report under Reports, for a financial year, in Excel.</li>
+            <li><b>Other brokers:</b> look for “tradebook”, “trade history” or “trade report” under Reports and pick Excel or CSV. P&amp;L statements and contract notes won’t work.</li>
+          </ul></details>
+          <div class="sw-msg" id="sw-msg" role="status" aria-live="polite"></div>
+        </div>
+        <div class="sw-pre"><span class="lab">Or estimate how you trade</span><div class="chips" role="group" aria-label="Example traders">${Object.keys(SW.PRESETS).map((k) => `<button type="button" data-preset="${k}" aria-pressed="${k === 'mix'}">${SW.PRESETS[k].name}</button>`).join('')}</div></div>
         <div class="sw-acts">
           ${SW.SEGS.map(row).join('\n          ')}
         </div>
@@ -1550,15 +1668,15 @@ function switchPage() {
     <section class="panel sw-res" aria-labelledby="sw-rh">
       <h2 id="sw-rh">Your result</h2>
       <div id="sw-out" aria-live="polite">${SW.render(E.compute, plans, startId, start, root)}</div>
-      <p class="fine">Trading charges only, for twelve months of the trades above, at each broker\u2019s published rates. Your contract note is the final word. This is a cost comparison, not investment advice.</p>
+      <p class="fine">Trading charges only, at each broker\u2019s published rates today. Your contract note is the final word. This is a cost comparison, not investment advice.</p>
       <script type="application/json" id="sw-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
     </section>
     ${faqBlock(qa)}`;
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Broker switch savings calculator', url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@id': SITE_URL + '#org' }, description: 'Prices a year of your trades at ' + BROKERS.length + ' Indian broker plans and shows how much you would save by switching.' },
     crumbsLD([['Switch savings calculator', url]]), faqLD(qa)];
-  return guidePage({ title: `Broker Switch Calculator: How Much Would You Save? (${MONTH_YEAR}) | ${BRAND}`, desc: `Pick your broker and how you trade. See a year of charges at all ${BROKERS.length} Indian broker plans, including STT, GST and DP charges, and how much you would save by switching.`, canonical: url, root, jsonld, body, crumbs: [['Switch savings calculator', null]],
-    scripts: `\n<script src="${root}assets/engine.js?v=${ENG_V}" defer></script>\n<script src="${root}assets/switch.js?v=${SW_V}" defer></script>` });
+  return guidePage({ title: `Broker Switch Calculator: How Much Would You Save? (${MONTH_YEAR}) | ${BRAND}`, desc: `Pick your broker and add your tradebook or how you trade. See a year of charges at all ${BROKERS.length} Indian broker plans, including STT, GST and DP charges, and how much you would save by switching.`, canonical: url, root, jsonld, body, crumbs: [['Switch savings calculator', null]],
+    scripts: `\n<script src="${root}assets/engine.js?v=${ENG_V}" defer></script>\n<script src="${root}assets/switch.js?v=${SW_V}" defer></script>\n<script src="${root}assets/statement.js?v=${ST_V}" defer></script>` });
 }
 
 function cryptoPage() {
@@ -1680,7 +1798,22 @@ function annRibbon(root, rel) {
 </aside>
 <script>(function(){var a=document.getElementById('ann'),k='ds-ann',v=${id.replace(/</g, '\\u003c')};try{if(localStorage.getItem(k)===v){a.hidden=true;return}}catch(e){}a.querySelector('.ann-x').onclick=function(){a.hidden=true;try{localStorage.setItem(k,v)}catch(e){}}})();</script>`;
 }
+function cookieBanner(root) {
+  return `<div class="ck" id="ck" role="region" aria-label="Cookie choice" hidden>
+  <div class="ck-in">
+    <p class="ck-h">Cookies, only if you say so.</p>
+    <p class="ck-t">We\u2019d like to use Google Analytics to see which pages help people. It sets cookies. Say no and everything works exactly the same, and your trades never leave your device either way. <a href="${root}privacy/">Privacy</a></p>
+    <p class="ck-s" aria-live="polite"></p>
+    <div class="ck-b"><button type="button" class="ck-y">Allow analytics</button><button type="button" class="ck-n">No thanks</button></div>
+  </div>
+</div>
+<script>(function(){var b=document.getElementById('ck'),C=window.dsConsent;if(!b||!C)return;var st=b.querySelector('.ck-s');function show(re){var v=C.get();st.textContent=re&&v?(v==='yes'?'Right now Google Analytics is allowed.':'Right now Google Analytics is off.'):'';b.hidden=false}function done(v){C.set(v);b.hidden=true;try{dispatchEvent(new Event('ds-consent'))}catch(e){}}if(!C.get())show(false);b.querySelector('.ck-y').onclick=function(){done('yes')};b.querySelector('.ck-n').onclick=function(){done('no')};document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('[data-ck-open]');if(!o)return;e.preventDefault();show(true);b.querySelector('.ck-y').focus()})})();</script>`;
+}
 const w = (rel, s) => {
+  if (CONSENT && rel.endsWith('.html') && !/<meta name="robots" content="noindex[^"]*">\s*<meta http-equiv="refresh"/.test(s)) {
+    const r = /<body[^>]*data-root="([^"]*)"/.exec(s);
+    s = s.replace(/<\/body>/, cookieBanner(r ? r[1] : rel === '404.html' ? SITE_URL : '../'.repeat(rel.split('/').length - 1)) + '\n</body>');
+  }
   if (ANN && rel.endsWith('.html')) {
     s = s.replace(/<body([^>]*)>/, (m, attrs) => {
       const r = /data-root="([^"]*)"/.exec(attrs);
@@ -1800,9 +1933,11 @@ w('compare/index.html', compareHub());
 w('crypto/index.html', cryptoPage());
 w('switch/index.html', switchPage());
 w('assets/switch.js', switchSrc);
+w('assets/statement.js', stmtSrc);
 pairList.forEach((p) => w('compare/' + p.slug + '/index.html', vsPage(p)));
 w('404.html', notFound());
 w('about/index.html', aboutPage());
+w('privacy/index.html', privacyPage());
 w('how-we-calculate/index.html', methodPage());
 w('report/index.html', reportPage());
 w('feed.xml', rssFeed());
@@ -1811,10 +1946,10 @@ w('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 /* lastmod per page: the same date as the page's dateModified (see CONTENT_REVISED above) */
 const lastRates = istDate(status.ratesUpdatedAt || status.ratesCheckedAt || new Date().toISOString());
 const allSegs = modSegs(E.SEGS);
-const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4'], [SITE_URL + 'report/', latestDate('2026-12-01', lastRates), 'weekly', '0.7']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
+const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4'], [SITE_URL + 'privacy/', '2026-12-14', 'monthly', '0.3'], [SITE_URL + 'report/', latestDate('2026-12-01', lastRates), 'weekly', '0.7']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
   .concat([[SITE_URL + 'cheapest-broker/', allSegs, 'weekly', '0.8']], CHEAP.map((c) => [SITE_URL + cheapUrl(c), modSegs(c.segs), 'weekly', '0.8']))
   .concat([[SITE_URL + 'compare/', allSegs, 'weekly', '0.7']], pairList.filter(indexedPair).map((p) => [SITE_URL + 'compare/' + p.slug + '/', modPair(p), 'weekly', '0.7']))
-  .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7'], [SITE_URL + 'switch/', latestDate('2026-12-11', lastRates), 'weekly', '0.8']]);
+  .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7'], [SITE_URL + 'switch/', latestDate('2026-12-15', lastRates), 'weekly', '0.8']]);
 w('urls.txt', urls.map((u) => u[0]).join('\n') + '\n');
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d, f, p]) => `  <url><loc>${esc(u)}</loc><lastmod>${d}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 w('manifest.webmanifest', JSON.stringify({ name: 'DalalScope brokerage calculator', short_name: BRAND, start_url: './', scope: './', display: 'standalone', background_color: '#061020', theme_color: '#061020', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'assets/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 1));

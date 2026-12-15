@@ -389,7 +389,13 @@ if (typeof document !== 'undefined') (function(){
   window.addEventListener('resize', reTour);
   ['input', 'click', 'keyup'].forEach(function(ev){ document.addEventListener(ev, reTour, true); });
   document.addEventListener('toggle', reTour, true);
-  if (load('brc-tour') !== 'done') setTimeout(function(){ if (tourI < 0 && document.visibilityState !== 'hidden') showTour(0); }, 1500);
+  /* first visit: start the tour after the cookie question is answered, never on top of it */
+  if (load('brc-tour') !== 'done') {
+    var startTour = function (ms) { setTimeout(function(){ if (tourI < 0 && document.visibilityState !== 'hidden') showTour(0); }, ms); };
+    var ck = document.getElementById('ck');
+    if (ck && !ck.hidden) addEventListener('ds-consent', function () { startTour(600); }, { once: true });
+    else startTour(1500);
+  }
 
   /* ---------- live data ----------
      On the website, data/*.json in this folder is refreshed by a daily price job and an
