@@ -13,11 +13,26 @@
     "googleTagId": "GTM-WZF37L9N",
     "consent": "opt-in"
   },
-  "announcement": {
-    "id": "switch-2026-12",
-    "label": "New update",
-    "text": "See how much you’d save by switching",
-    "href": "switch/",
-    "until": "2027-01-15"
+  "announcements": [
+    {
+      "id": "xmas-2026",
+      "label": "Merry Christmas",
+      "text": "Check a year of your real trades",
+      "href": "switch/",
+      "from": "2026-12-19",
+      "until": "2026-12-26"
+    },
+    {
+      "id": "switch-2026-12",
+      "label": "New update",
+      "text": "See how much you’d save by switching",
+      "href": "switch/",
+      "until": "2027-01-15"
+    }
+  ],
+  "season": {
+    "name": "christmas",
+    "from": "2026-12-19",
+    "until": "2026-12-26"
   }
 }

@@ -511,7 +511,7 @@ function privacyPage() {
         <li>The stock, quantity and trade type you last used on the home page calculator.</li>
         <li>The segments and trade sizes you picked to compare.</li>
         <li>Whether you’ve seen the quick tour or closed the announcement bar.</li>
-        <li>Your cookie choice, so we don’t ask again on every page.</li>
+        <li>Your cookie choice, so we don’t ask again on every page.</li>${SEASON ? '\n        <li>Whether you switched off the Christmas snow.</li>' : ''}
       </ul>
       <p>Clearing this site’s data in your browser removes all of them.</p>
     </section>
@@ -1783,12 +1783,14 @@ if (PREVIEW) {
 }
 fs.rmSync(OUT, { recursive: true, force: true });
 /* announcement ribbon: site.config.json "announcement" {id, label, text, href, until}; drops itself after "until" (builds run every two hours) */
-const ANN = (() => {
-  const a = CONFIG.announcement;
-  if (!a || !a.text || !a.href) return null;
-  if (a.until && new Date().toISOString().slice(0, 10) > a.until) return null;
-  return a;
-})();
+const IST_TODAY = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const inWindow = (x) => x && (!x.from || IST_TODAY >= x.from) && (!x.until || IST_TODAY <= x.until);
+/* first announcement whose dates cover today (IST) */
+const ANN = (CONFIG.announcements || [CONFIG.announcement]).filter((a) => a && a.text && a.href && inWindow(a))[0] || null;
+/* seasonal decorations (src/season.js) while today is inside the window; the script re-checks the dates itself */
+const SEASON = inWindow(CONFIG.season) ? CONFIG.season : null;
+const seasonSrc = SEASON ? read(path.join(SRC, 'season.js')) : '';
+const SEASON_V = SEASON ? hash(seasonSrc) : '';
 function annRibbon(root, rel) {
   if (!ANN || rel === ANN.href.replace(/\/?$/, '/') + 'index.html') return '';
   const id = JSON.stringify(String(ANN.id || ANN.href));
@@ -1813,6 +1815,11 @@ const w = (rel, s) => {
   if (CONSENT && rel.endsWith('.html') && !/<meta name="robots" content="noindex[^"]*">\s*<meta http-equiv="refresh"/.test(s)) {
     const r = /<body[^>]*data-root="([^"]*)"/.exec(s);
     s = s.replace(/<\/body>/, cookieBanner(r ? r[1] : rel === '404.html' ? SITE_URL : '../'.repeat(rel.split('/').length - 1)) + '\n</body>');
+  }
+  if (SEASON && rel.endsWith('.html')) {
+    const r = /<body[^>]*data-root="([^"]*)"/.exec(s);
+    const root = r ? r[1] : rel === '404.html' ? SITE_URL : '../'.repeat(rel.split('/').length - 1);
+    s = s.replace(/<\/body>/, `<script src="${root}assets/season.js?v=${SEASON_V}" data-from="${SEASON.from}" data-until="${SEASON.until}" defer></script>\n</body>`);
   }
   if (ANN && rel.endsWith('.html')) {
     s = s.replace(/<body([^>]*)>/, (m, attrs) => {
@@ -1933,6 +1940,7 @@ w('compare/index.html', compareHub());
 w('crypto/index.html', cryptoPage());
 w('switch/index.html', switchPage());
 w('assets/switch.js', switchSrc);
+if (SEASON) w('assets/season.js', seasonSrc);
 w('assets/statement.js', stmtSrc);
 pairList.forEach((p) => w('compare/' + p.slug + '/index.html', vsPage(p)));
 w('404.html', notFound());
