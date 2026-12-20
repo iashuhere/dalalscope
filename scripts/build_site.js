@@ -1972,7 +1972,7 @@ w('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 /* lastmod per page: the same date as the page's dateModified (see CONTENT_REVISED above) */
 const lastRates = istDate(status.ratesUpdatedAt || status.ratesCheckedAt || new Date().toISOString());
 const allSegs = modSegs(E.SEGS);
-const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4'], [SITE_URL + 'privacy/', '2026-12-14', 'monthly', '0.3'], [SITE_URL + 'report/', latestDate('2026-12-01', lastRates), 'weekly', '0.7']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
+const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4'], [SITE_URL + 'privacy/', '2026-12-21', 'monthly', '0.3'], [SITE_URL + 'report/', latestDate('2026-12-01', lastRates), 'weekly', '0.7']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
   .concat([[SITE_URL + 'cheapest-broker/', allSegs, 'weekly', '0.8']], CHEAP.map((c) => [SITE_URL + cheapUrl(c), modSegs(c.segs), 'weekly', '0.8']))
   .concat([[SITE_URL + 'compare/', allSegs, 'weekly', '0.7']], pairList.filter(indexedPair).map((p) => [SITE_URL + 'compare/' + p.slug + '/', modPair(p), 'weekly', '0.7']))
   .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7'], [SITE_URL + 'switch/', latestDate('2026-12-15', lastRates), 'weekly', '0.8']]);
