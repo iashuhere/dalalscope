@@ -1,131 +1,94 @@
 <body data-root="{{ROOT}}">
-<div class="wrap boot" id="app">
-  <header class="bar-top">
-    <div class="mark">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="var(--trace)" stroke-width="1.6"/><path d="M16 2v7M16 23v7M2 16h7M23 16h7" stroke="var(--trace)" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="var(--lock)"/></svg>
-      DalalScope <small>Brokerage calculator</small>
+<div class="wrap home" id="app">
+  {{TOPBAR}}
+  <section class="hm-hero" aria-label="Brokerage calculator">
+    <div class="hm-pitch">
+      <h1>Know what your broker will charge, before you trade.</h1>
+      <p class="hm-lede">A free brokerage calculator for India. Pick any NSE stock and see what {{PLAN_COUNT}} broker plans charge for it, with STT, GST, stamp duty and DP charges included. No sign-up.</p>
+      <ul class="hm-jobs">
+        <li><a href="#calculator" id="jobCalc"><span class="hm-ji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h2M16 11v7"/></svg></span><span><b>Price a trade</b><small>Every broker for one stock and quantity, cheapest first</small></span><span class="hm-go" aria-hidden="true">→</span></a></li>
+        <li><a href="{{ROOT}}switch/"><span class="hm-ji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13l3-3 3 3M12 10v8"/></svg></span><span><b>Check my broker<i class="nt-new">New</i></b><small>Add your tradebook. See a year of charges and what switching would save</small></span><span class="hm-go" aria-hidden="true">→</span></a></li>
+        <li><a href="{{ROOT}}compare/"><span class="hm-ji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><span><b>Compare two brokers</b><small>{{CMP_EXAMPLES}}</small></span><span class="hm-go" aria-hidden="true">→</span></a></li>
+      </ul>
+      <p class="hm-trust"><span>Rate cards checked {{RATES_WHEN}}</span><span>Prices: NSE close {{PRICES_SHORT}}</span><span>No ads or referral links</span></p>
     </div>
-    <ul class="status" aria-label="Data status">
-      <li class="live" id="liveTag" hidden><i aria-hidden="true"></i>Live</li>
-      <li>NSE close <b id="stPrices">{{PRICES_DATE}}</b></li>
-      <li>News checked <b id="stNews">{{NEWS_CHECKED}}</b></li>
-      <li>Rate cards verified <b id="stRates">{{RATES_WHEN}}</b></li>
-      <li><b id="planCount">{{PLAN_COUNT}}</b> broker plans</li>
-    </ul>
-    <button type="button" class="tips-btn" id="tourBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.7c-.5.2-.8.6-.8 1.1v.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><circle cx="8" cy="11.6" r=".9" fill="currentColor"></circle></svg>How to use</button>
-    <div class="theme" role="group" aria-label="Colour theme">
-      <button type="button" id="thLight" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"></circle><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"></path></g></svg>Light</button>
-      <button type="button" id="thDark" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"></path></svg>Dark</button>
-    </div>
-  </header>
 
-  <section class="intro">
-    <h1>What will your broker <span>charge you?</span></h1>
-    <p>DalalScope is a brokerage calculator for every NSE-listed stock. Pick a stock and a quantity to see each broker’s commission, taxes and fees for that exact trade, cheapest first.</p>
-  </section>
-
-  <section class="cockpit" id="calculator" aria-label="Brokerage calculator">
-    <form class="console panel" id="stockForm" autocomplete="off">
-      <h2>Set up the trade</h2>
-      <div class="field">
-        <label for="stockInput">Stock</label>
-        <div class="combo">
-          <svg class="mag" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
-          <input id="stockInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stockList" placeholder="Search by name or NSE symbol" spellcheck="false">
-          <ul class="listbox" id="stockList" role="listbox" aria-label="Matching stocks" hidden></ul>
+    <form class="hm-calc panel" id="calculator" autocomplete="off" onsubmit="return false">
+      <h2>What will this trade cost?</h2>
+      <div class="hm-q">
+        <div class="hm-fld hm-stock"><label for="stk">Stock</label>
+          <div class="hm-combo"><input id="stk" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stkList" spellcheck="false" placeholder="{{STOCK_PH}}"><ul id="stkList" role="listbox" aria-label="Matching stocks" hidden></ul></div>
         </div>
-        <div class="chips" id="popular" aria-label="Popular stocks"></div>
+        <div class="hm-fld"><label for="qty">Shares</label>
+          <div class="hm-step"><button type="button" id="qm" aria-label="Fewer shares">−</button><input id="qty" type="number" min="1" step="1" inputmode="numeric" value="{{QTY}}"><button type="button" id="qp" aria-label="More shares">+</button></div>
+        </div>
+        <div class="hm-fld"><span class="hm-lbl" id="typeL">Trade</span>
+          <div class="hm-seg" role="group" aria-labelledby="typeL"><button type="button" id="tDel" aria-pressed="true">Delivery</button><button type="button" id="tIntra" aria-pressed="false">Intraday</button></div>
+        </div>
       </div>
-      <div class="picked" id="picked"></div>
-      <div class="field">
-        <label for="qtyInput">Quantity (shares)</label>
-        <div class="qty"><button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button><input id="qtyInput" type="number" min="1" step="1" inputmode="numeric"><button type="button" id="qtyPlus" aria-label="Increase quantity">+</button></div>
+      <div class="hm-pop" id="pop" aria-label="Popular stocks">{{POP}}</div>
+      <div class="hm-ctx"><p id="ctx">{{CTX}}</p><label for="side">Count <select id="side"><option value="both">buy and sell</option><option value="buy">buy only</option><option value="sell">sell only</option></select></label></div>
+      <p class="hm-note" id="t2t" hidden></p>
+      <div class="hm-ans" aria-live="polite">
+        <p class="hm-lab" id="ansLab">{{ANS_LAB}}</p>
+        <p class="hm-win"><b id="bestName">{{BEST_NAME}}</b><span id="bestTot">{{BEST_TOT}}</span></p>
+        <div class="hm-split" id="split" role="img" aria-label="{{SPLIT_LABEL}}"><i class="s1" id="s1" style="width:{{S1}}%"></i><i class="s2" id="s2" style="width:{{S2}}%"></i></div>
+        <div class="hm-key"><p id="k1">{{K1}}</p><p id="k2">{{K2}}</p></div>
+        <p class="hm-worst" id="worst">{{WORST}}</p>
+        <p class="hm-cav" id="cav"{{CAV_HIDDEN}}>{{CAV}}</p>
       </div>
-      <div class="field">
-        <span class="lab" id="typeLab">Trade type</span>
-        <div class="seg" role="group" aria-labelledby="typeLab"><button type="button" id="tDel" aria-pressed="true">Delivery<small>buy and hold</small></button><button type="button" id="tIntra" aria-pressed="false">Intraday<small>same-day square-off</small></button></div>
+      <ol class="hm-top5" id="top5" aria-label="Five cheapest plans">{{TOP5}}</ol>
+      <div class="hm-cfoot">
+        <label class="hm-mine" for="mine">Your broker <select id="mine"><option value="">Choose to compare</option>{{MINE_OPTS}}</select></label>
+        <a href="#plans">See all {{PLAN_COUNT}} plans ↓</a>
       </div>
-      <div class="field">
-        <span class="lab" id="sideLab">Order</span>
-        <div class="seg" role="group" aria-labelledby="sideLab"><button type="button" id="sBuy" aria-pressed="false">Buy</button><button type="button" id="sSell" aria-pressed="false">Sell</button><button type="button" id="sBoth" aria-pressed="true">Buy + sell</button></div>
-      </div>
-      <p class="notice" id="t2tNote" hidden></p>
-      <div class="value"><span class="vl">Trade value</span><span class="vv" id="tradeValue"></span><span class="vp" id="priceNote"></span></div>
+      <p class="hm-mine-out" id="mineOut"></p>
     </form>
+  </section>
 
-    <div class="scope panel">
-      <div class="lockon" aria-live="polite">
-        <div class="gauge">
-          <svg viewBox="0 0 172 172" aria-hidden="true">
-            <circle class="ticks" cx="86" cy="86" r="82"></circle>
-            <circle class="track" cx="86" cy="86" r="66"></circle>
-            <circle class="arc gov" id="arcGov" cx="86" cy="86" r="66" pathLength="100" stroke-dasharray="0 100"></circle>
-            <circle class="arc brk" id="arcBrk" cx="86" cy="86" r="66" pathLength="100" stroke-dasharray="0 100"></circle>
-          </svg>
-          <div class="gauge-c"><b id="gPct">–</b><small>of the cheapest total is tax and fees</small></div>
-        </div>
-        <div class="read">
-          <p class="rl" id="rLabel"></p>
-          <p class="rb" id="rBest"></p>
-          <p class="rt" id="rTotal"></p>
-          <dl class="split">
-            <div><dt><i class="k brk" aria-hidden="true"></i>Paid to broker</dt><dd id="rBrk"></dd></div>
-            <div><dt><i class="k gov" aria-hidden="true"></i>Taxes and exchange fees</dt><dd id="rGov"></dd></div>
-          </dl>
-          <p class="rx" id="rWorst"></p>
-          <p class="caveat" id="rCaveat" hidden></p>
-        </div>
-      </div>
-      <div class="list-head">
-        <h2>Every broker for this trade</h2>
-        <div class="seg" role="group" aria-label="Rank brokers by"><button type="button" id="rkTotal" aria-pressed="true">Total cost</button><button type="button" id="rkCom" aria-pressed="false">Commission</button></div>
-      </div>
-      <div class="colhead" aria-hidden="true"><span>Rank</span><span>Broker</span><span>Commission</span><span>Total you pay</span><span></span></div>
-      <ol class="blist" id="sRows"></ol>
-      <p class="fine">Commission is brokerage before GST. Total adds 18% GST, STT, exchange and SEBI fees, stamp duty and the DP charge on delivery sells. Bars split each total into <span style="color:var(--trace)">broker</span> and <span style="color:var(--gov)">government</span>. Open a broker for the breakdown and its catches.</p>
+  <section class="hm-sec" id="plans" aria-labelledby="plans-h">
+    <div class="hm-sh">
+      <div><h2 id="plans-h">All {{PLAN_COUNT}} plans for this trade</h2><p id="plansSub">{{PLANS_SUB}}</p></div>
+      <div class="hm-legend"><span>Paid to the broker</span><span>Tax and exchange fees</span></div>
+    </div>
+    <ol class="hm-plist" id="plist">{{PLIST}}</ol>
+    <button type="button" class="hm-btn ghost" id="moreB" aria-expanded="false">Show all {{PLAN_COUNT}} plans</button>
+  </section>
+
+  <section class="hm-sec" id="more" aria-labelledby="more-h">
+    <div class="hm-sh"><div><h2 id="more-h">More ways to find a cheaper broker</h2></div></div>
+    <div class="hm-ways">
+      <article class="hm-way panel hl">
+        <h3>Check a year of your real trades<i class="nt-new">New</i></h3>
+        <p>Add the tradebook from your broker’s back office. See what you paid in charges, and what the other plans would have charged for the same trades.</p>
+        <p class="hm-lock"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>Your file is read on your device and never uploaded.</p>
+        <a class="hm-btn" href="{{ROOT}}switch/">Add my tradebook</a>
+      </article>
+      <article class="hm-way panel">
+        <h3>Cheapest broker by segment</h3>
+        <p>Trade F&amp;O, currency or commodities? See every plan ranked on one buy and one sell at a typical size.</p>
+        <div class="hm-chips">{{SEG_CHIPS}}</div>
+      </article>
+      <article class="hm-way panel">
+        <h3>Compare two brokers</h3>
+        <p>Side-by-side charges, AMC and DP fees, with a verdict for each kind of trade.</p>
+        <nav class="hm-chips" aria-label="Popular comparisons">{{CMP_CHIPS}}</nav>
+      </article>
     </div>
   </section>
 
-  <section class="news" aria-labelledby="news-h">
-    <div class="sec-head"><h2 id="news-h">Broker news</h2><p>Pricing changes, new products and SEBI rules that change what you pay.</p><p class="when" id="newsWhen">{{NEWS_WHEN}}</p></div>
-    <div class="news-grid">
-      <div class="player panel" id="player">
-        <div class="pl-top"><span class="dot" aria-hidden="true"></span>Now showing<span class="pl-count" id="nCount"></span></div>
-        <div class="pl-filter" id="nFilter" role="group" aria-label="Show news for"></div>
-        <article class="pl-item" id="nItem" aria-live="off"></article>
-        <div class="pl-progress" aria-hidden="true"><span id="nBar"></span></div>
-        <div class="pl-ctrl">
-          <button type="button" id="nPrev" aria-label="Previous headline"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5-1.4 1.4L2.2 8l6.9-6.9z"></path></svg></button>
-          <button type="button" class="main" id="nPlay"></button>
-          <button type="button" id="nNext" aria-label="Next headline"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5 1.4 1.4L13.8 8 6.9 1.1z"></path></svg></button>
-          <span class="upd">Next headline every 8 s</span>
-        </div>
-      </div>
-      <div class="hl-card panel"><h3>All headlines</h3><ol class="hl" id="hlList"></ol></div>
-    </div>
+  <section class="hm-sec" id="news" aria-labelledby="news-h">
+    <div class="hm-sh"><div><h2 id="news-h">Broker news</h2><p>Price changes and SEBI rules that change what you pay. {{NEWS_WHEN}}</p></div></div>
+    <ul class="hm-news" id="newsList">{{NEWS}}</ul>
+    <button type="button" class="hm-btn ghost" id="newsMore" aria-expanded="false" aria-controls="newsList">More headlines</button>
   </section>
-
-  <section class="segsec" aria-labelledby="seg-h">
-    <div class="sec-head"><h2 id="seg-h">Compare by segment</h2><p>Trade F&amp;O, currency or commodities? Tick what you trade to rank brokers on one buy and one sell in each, at a typical size.</p></div>
-    <div class="segwrap">
-      <div class="panel">
-        <fieldset class="tiles" id="tiles"><legend>Segments you trade</legend></fieldset>
-        <details class="sizes" id="sizes"><summary>Change trade sizes</summary><div class="size-grid" id="sizeGrid"></div></details>
-      </div>
-      <div class="panel" aria-live="polite" style="display:flex;flex-direction:column;gap:12px">
-        <div id="verdict"></div>
-        <ol class="blist" id="rows"></ol>
-        <p class="rows-label" id="partialLabel" hidden>Doesn’t offer, or doesn’t publish a rate for, everything you picked</p>
-        <ol class="blist" id="partial"></ol>
-      </div>
-    </div>
-  </section>
-
-{{RATES_SECTION}}
-
-{{GUIDES_SECTION}}
 
 {{FAQ_SECTION}}
+
+  <details class="hm-fold" id="rate-cards">
+    <summary><h2>Rate cards for all {{PLAN_COUNT}} plans</h2><span>Brokerage, DP charge and AMC at a glance</span></summary>
+{{RATES_SECTION}}
+  </details>
 
   <details class="taxes panel" id="taxes">
     <summary><h2>Taxes and exchange fees</h2><span>The same at every broker. Open to view.</span></summary>

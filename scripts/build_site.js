@@ -32,7 +32,8 @@ const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 1
 
 /* ---------- engine (the same code the browser runs) ---------- */
 const engineSrc = read(path.join(SRC, 'engine.js'));
-const uiSrc = read(path.join(SRC, 'ui.js'));
+const uiSrc = read(path.join(SRC, 'home.js'));
+const HOME = require(path.join(SRC, 'home.js'));
 const fullStocks = readJSON(path.join(DATA, 'prices.json'), null);
 const engineForNode = engineSrc.replace('"__STOCKS__"', JSON.stringify(fullStocks ? fullStocks.data : ''));
 const tmpEngine = path.join(require('os').tmpdir(), 'dalalscope-engine-' + process.pid + '.js');
@@ -111,7 +112,7 @@ const EX_LABEL = { del: '₹1 lakh delivery, buy + sell', intra: '₹1 lakh intr
 const ord = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 
 /* ---------- shared bits ---------- */
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Saira:wght@400..700&display=swap';
+const FONT_PRELOAD = (root) => ['saira-400', 'rajdhani-700', 'rajdhani-600'].map((f) => `<link rel="preload" href="${root}assets/font-${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
 const css = read(path.join(SRC, 'site.css'));
 const appJs = engineSrc.replace('"__STOCKS__"', '""') + '\n' + uiSrc;
 const CSS_V = hash(css), JS_V = hash(appJs);
@@ -120,7 +121,7 @@ const THEME_TOGGLE = `<div class="theme" role="group" aria-label="Colour theme">
       <button type="button" id="thLight" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"></circle><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"></path></g></svg>Light</button>
       <button type="button" id="thDark" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"></path></svg>Dark</button>
     </div>`;
-const THEME_JS = "<script>(function(){var r=document.documentElement;function p(){var t=r.getAttribute('data-theme')==='light'?'light':'dark';document.getElementById('thLight').setAttribute('aria-pressed',t==='light');document.getElementById('thDark').setAttribute('aria-pressed',t==='dark')}function s(t){r.setAttribute('data-theme',t);try{localStorage.setItem('brc-theme',t)}catch(e){}p()}document.getElementById('thLight').onclick=function(){s('light')};document.getElementById('thDark').onclick=function(){s('dark')};p()})();</script>";
+const THEME_JS = "<script>(function(){var r=document.documentElement;function p(){var t=r.getAttribute('data-theme')==='light'?'light':'dark';document.getElementById('thLight').setAttribute('aria-pressed',t==='light');document.getElementById('thDark').setAttribute('aria-pressed',t==='dark')}function s(t){r.setAttribute('data-theme',t);try{localStorage.setItem('brc-theme',t)}catch(e){}p()}document.getElementById('thLight').onclick=function(){s('light')};document.getElementById('thDark').onclick=function(){s('dark')};p()})();(function(){var b=document.getElementById('ntMenu'),s=document.getElementById('ntSheet');if(!b||!s)return;function set(o){s.hidden=!o;b.setAttribute('aria-expanded',String(o))}b.onclick=function(e){e.stopPropagation();set(s.hidden)};document.addEventListener('click',function(e){if(!s.hidden&&!s.contains(e.target))set(false)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!s.hidden){set(false);b.focus()}});s.addEventListener('click',function(e){if(e.target.closest('a'))set(false)})})();</script>";
 const MARK_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="var(--trace)" stroke-width="1.6"/><path d="M16 2v7M16 23v7M2 16h7M23 16h7" stroke="var(--trace)" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="var(--lock)"/></svg>';
 
 /* analytics: Cloudflare (cookieless) and, when googleTagId is set, Google Analytics 4 (sets first-party cookies) */
@@ -177,21 +178,26 @@ function head({ title, desc, canonical, root, jsonld, preview, noindex }) {
 <meta name="theme-color" content="#061020">
 ${CONFIG.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(CONFIG.googleSiteVerification)}">\n` : ''}${CONFIG.bingSiteVerification ? `<meta name="msvalidate.01" content="${esc(CONFIG.bingSiteVerification)}">\n` : ''}<link rel="alternate" type="application/rss+xml" title="DalalScope broker news" href="${SITE_URL}feed.xml">
 ${icons}
-${analyticsTags(preview)}<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${FONT_HREF}" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="${FONT_HREF}"></noscript>
-${styles}
+${analyticsTags(preview)}${preview ? '' : FONT_PRELOAD(root) + '\n'}${styles}
 ${THEME_INIT}
 ${jsonld.map((j) => '<script type="application/ld+json">' + JSON.stringify(j).replace(/</g, '\\u003c') + '</script>').join('\n')}
 </head>
 `;
 }
 
-function topBar(root, homeLink) {
-  return `<header class="bar-top">
-    <${homeLink ? `a class="mark" href="${root}"` : 'div class="mark"'}>${MARK_SVG}DalalScope <small>Brokerage calculator</small></${homeLink ? 'a' : 'div'}>
-    ${THEME_TOGGLE}
+const NAV_ITEMS = (root) => [[root + '#calculator', 'Trade cost', 'calc'], [root + 'switch/', 'Switch &amp; save<i class="nt-new">New</i>', 'switch'], [root + 'compare/', 'Compare brokers', 'compare'], [root + 'cheapest-broker/', 'Cheapest by segment', 'cheap'], [root + '#news', 'News', 'news']];
+function topBar(root, homeLink, cur) {
+  const links = NAV_ITEMS(root).map(([h, t, k]) => `<a href="${h}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  return `<header class="nav-top">
+    <a class="nt-logo mark" href="${root || './'}" aria-label="DalalScope home">${MARK_SVG}<span>DalalScope</span></a>
+    <nav class="nt-links" aria-label="Main">${links}</nav>
+    <button type="button" class="nt-menu" id="ntMenu" aria-expanded="false" aria-controls="ntSheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>Menu</button>
+    <div class="nt-sheet" id="ntSheet" hidden>
+      <nav class="nt-sl" aria-label="Menu">${links}</nav>
+      <div class="nt-row"><span>Theme</span>${THEME_TOGGLE}</div>
+      <div class="nt-row" id="snowRow" hidden><span>Christmas snow</span><div class="nt-tg" id="snowTg"></div></div>
+      <a class="nt-more" href="${root}how-we-calculate/">How we calculate</a>
+    </div>
   </header>`;
 }
 
@@ -289,26 +295,39 @@ function buildHome(preview) {
   const starter = all.filter((l) => want.has(l.split('|')[0])).join('\n');
   const seed = {
     stocks: preview ? (fullStocks ? fullStocks.data : '') : starter, partial: !preview, iso: pricesISO, date: PRICES_DATE,
-    brokers: BROKERS, news: (newsDoc.items || []).slice(0, 40), ratesKey: status.ratesUpdatedAt || status.ratesCheckedAt, newsKey: status.newsUpdatedAt || status.newsCheckedAt,
+    brokers: BROKERS,
   };
-  const newsWhen = status.newsCheckedAt ? 'Checked ' + fmtISODate(istDate(status.newsCheckedAt)) + '. Refreshes every hour.' : 'Refreshes every hour.';
-  const brokerLinks = groups.map((g) => `<li><a href="${root}brokers/${g.slug}/">${esc(g.name)} brokerage charges</a></li>`).join('');
-  let body = read(path.join(SRC, '_body.html'))
-    .replace('{{ROOT}}', root)
-    .split('{{PRICES_DATE}}').join(PRICES_DATE)
-    .replace('{{RATES_WHEN}}', status.ratesCheckedAt ? istWhen(status.ratesCheckedAt) : RATES_DATE)
-    .replace('{{NEWS_CHECKED}}', istWhen(status.newsCheckedAt))
-    .replace('{{PLAN_COUNT}}', String(BROKERS.length))
-    .replace('{{NEWS_WHEN}}', esc(newsWhen))
-    .replace('{{STOCK_COUNT}}', (meta.count || (fullStocks && fullStocks.count) || 0).toLocaleString('en-IN'))
-    .replace('{{RATES_SECTION}}', rateTable(root))
-    .replace('{{GUIDES_SECTION}}', guidesSection(root))
-    .replace('{{FAQ_SECTION}}', faqSection(items))
-    .replace('{{BROKER_LINKS}}', brokerLinks)
-    .replace('{{SITE_LINKS}}', siteLinks(root));
+  const brokerLinks = groups.map((g) => `<li><a href="${root}brokers/${g.slug}/">${esc(g.name)}</a></li>`).join('');
+  /* first answer written into the page: 250 HDFCBANK, delivery, buy and sell (the script redraws it with the visitor's last choice) */
+  const stocksAll = E.parseStocks(fullStocks ? fullStocks.data : '');
+  const hd = stocksAll.find((x) => x.s === 'HDFCBANK') || stocksAll[0];
+  const pricesShort = PRICES_DATE.replace(/ \d{4}$/, '');
+  const V = HOME.view({ qty: 250, type: 'del', side: 'both', mine: '', all: false }, hd, { BROKERS, compute: E.compute, closeShort: pricesShort });
+  const POP = ['RELIANCE', 'HDFCBANK', 'TCS', 'INFY', 'SBIN', 'ITC'].filter((s) => stocksAll.some((x) => x.s === s));
+  const newsList = (newsDoc.items || []).slice().sort((a, z) => z.d.localeCompare(a.d)).slice(0, 9);
+  const okUrl = (u) => /^https:\/\/[^\s"'<>]+$/.test(u || '');
+  const news = newsList.map((n, i) => `<li${i >= 3 ? ' class="more"' : ''}><p class="hm-nm"><b>${esc(n.who)}</b><span>${esc(n.tag)}</span><time datetime="${esc(n.d)}">${fmtISODate(n.d).replace(/ \d{4}$/, '')}</time></p><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>${okUrl(n.srcUrl) ? `<a href="${esc(n.srcUrl)}" target="_blank" rel="noopener">Source: ${esc(n.srcName || 'link')}</a>` : ''}</li>`).join('');
+  const segChips = CHEAP.map((c) => `<a href="${root}${cheapUrl(c)}">${esc(c.tile === 'F&O' ? 'F&O' : cap(c.tile))}</a>`).join('') + `<a href="${root}crypto/">Crypto</a>`;
+  const cmpChips = FEATURED.slice(0, 6).map((p) => `<a href="${root}compare/${p.slug}/">${esc(p.A.name)} vs ${esc(p.B.name)}</a>`).join('') + `<a href="${root}compare/">All ${pairList.length} →</a>`;
+  const cmpEx = FEATURED.length >= 2 ? `${FEATURED[0].A.name} vs ${FEATURED[0].B.name}, ${FEATURED[1].A.name} vs ${FEATURED[1].B.name} and ${pairList.length - 2} more` : 'Side by side, for every kind of trade';
+  const fill = {
+    ROOT: root, TOPBAR: topBar(root, false, 'calc'), PLAN_COUNT: String(BROKERS.length), PRICES_DATE, PRICES_SHORT: pricesShort,
+    RATES_WHEN: status.ratesCheckedAt ? istWhen(status.ratesCheckedAt).replace(' IST', '') : RATES_DATE,
+    NEWS_WHEN: status.newsCheckedAt ? `Checked every hour, last at ${istWhen(status.newsCheckedAt)}.` : 'Checked every hour.',
+    STOCK_COUNT: (meta.count || (fullStocks && fullStocks.count) || 0).toLocaleString('en-IN'),
+    CMP_EXAMPLES: esc(cmpEx), STOCK_PH: esc(hd.s + ' · ' + hd.n), QTY: '250',
+    POP: POP.map((x) => `<button type="button" data-s="${esc(x)}" aria-pressed="${x === hd.s}">${esc(x)}</button>`).join(''),
+    CTX: esc(V.ctx), ANS_LAB: esc(V.ansLab), BEST_NAME: V.bestName, BEST_TOT: V.bestTot, SPLIT_LABEL: esc(V.splitLabel), S1: V.s1, S2: V.s2,
+    K1: V.k1, K2: V.k2, WORST: V.worst, CAV: V.cav, CAV_HIDDEN: V.cav ? '' : ' hidden', TOP5: V.top5,
+    MINE_OPTS: BROKERS.map((b) => `<option value="${esc(b.id)}">${esc(fullName(b))}</option>`).join(''),
+    PLANS_SUB: esc(V.plansSub), PLIST: V.plist, SEG_CHIPS: segChips, CMP_CHIPS: cmpChips, NEWS: news,
+    FAQ_SECTION: faqSection(items), RATES_SECTION: rateTable(root).replace(' id="rate-cards"', ''),
+    BROKER_LINKS: brokerLinks, SITE_LINKS: siteLinks(root),
+  };
+  let body = read(path.join(SRC, '_body.html')).replace(/\{\{([A-Z0-9_]+)\}\}/g, (m, k) => { if (!(k in fill)) throw new Error('home template: no value for ' + k); return fill[k]; });
   const seedTag = `<script>window.__SEED=${JSON.stringify(seed).replace(/</g, '\\u003c')};</script>`;
   const appTag = preview ? `<script>${appJs}</script>` : `<script src="assets/app.js?v=${JS_V}" defer></script>`;
-  return head({ title, desc, canonical: SITE_URL, root, jsonld, preview }) + body + seedTag + '\n' + appTag + '\n</body>\n</html>\n';
+  return head({ title, desc, canonical: SITE_URL, root, jsonld, preview }) + body + THEME_JS + '\n' + seedTag + '\n' + appTag + '\n</body>\n</html>\n';
 }
 
 /* ---------- broker pages ---------- */
@@ -474,7 +493,6 @@ function privacyPage() {
   const services = [
     ['Google Analytics, only if you allow it', 'Nothing at all unless you choose “Allow analytics” in the cookie banner. If you do: the pages you view, how you arrived (for example from a search engine), your device and browser type, rough location (city or region) and time on page. It then sets first-party cookies to tell a new visit from a returning one. Google says Analytics doesn’t log or store IP addresses.', 'To learn which pages are useful', 'https://policies.google.com/privacy'],
     ['Cloudflare Web Analytics', 'Page views and how fast pages load. It uses no cookies, and Cloudflare says it doesn’t fingerprint visitors.', 'To keep the site fast', 'https://www.cloudflare.com/privacypolicy/'],
-    ['Google Fonts', 'The site’s lettering loads from Google, so Google’s servers receive that request: your IP address, the page and your browser type. It sets no cookies.', 'To show the site’s typefaces', 'https://developers.google.com/fonts/faq/privacy'],
     ['GitHub Pages, our host', 'GitHub keeps server logs, including visitor IP addresses, for security.', 'To serve the site and keep it safe', 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'],
     ['Email, only if you write to us', 'Your email address and your message.', 'To reply to you. Nothing else.', '']
   ];
@@ -1804,7 +1822,7 @@ function cookieBanner(root) {
   return `<div class="ck" id="ck" role="region" aria-label="Cookie choice" hidden>
   <div class="ck-in">
     <p class="ck-h">Cookies, only if you say so.</p>
-    <p class="ck-t">We\u2019d like to use Google Analytics to see which pages help people. It sets cookies. Say no and everything works exactly the same, and your trades never leave your device either way. <a href="${root}privacy/">Privacy</a></p>
+    <p class="ck-t">We\u2019d like Google Analytics to see which pages help. It sets cookies. Everything works the same either way, and your trades never leave your device. <a href="${root}privacy/">Privacy</a></p>
     <p class="ck-s" aria-live="polite"></p>
     <div class="ck-b"><button type="button" class="ck-y">Allow analytics</button><button type="button" class="ck-n">No thanks</button></div>
   </div>

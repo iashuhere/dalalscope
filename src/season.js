@@ -33,7 +33,7 @@
     '.xs-btn[aria-pressed="true"] svg{color:#8fd3ff}',
     '.xs-btn:hover{color:var(--ink);border-color:var(--trace)}',
     '.xs-btn:focus-visible{outline:2px solid var(--lock);outline-offset:2px}',
-    '.xmas .ann-tag{background:#E5383B;color:#fff;border-color:#E5383B}',
+    '.xmas .ann-tag{background:#C62828;color:#fff;border-color:#C62828}',
     '@media (prefers-reduced-motion:reduce){.xl i{animation:none}}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'xmas-css'; st.textContent = css; document.head.appendChild(st);
@@ -54,7 +54,7 @@
   var rt = 0; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { hang(); if (snowing) size(); }, 150); });
 
   /* Santa hat on the logo */
-  var logo = document.querySelector('.bar-top .mark svg');
+  var logo = document.querySelector('.nav-top .nt-logo svg, .bar-top .mark svg');
   if (logo) {
     var wrap = document.createElement('span'); wrap.className = 'xh-w';
     logo.parentNode.insertBefore(wrap, logo); wrap.appendChild(logo);
@@ -116,7 +116,16 @@
   function mark() { btn.setAttribute('aria-pressed', String(!off)); btn.title = off ? 'Turn the Christmas snow on' : 'Turn the Christmas snow off'; }
   btn.onclick = function () { off = !off; try { localStorage.setItem(KEY, off ? 'off' : 'on'); } catch (e) {} mark(); off ? stop() : start(); };
   mark();
-  var theme = document.querySelector('.bar-top .theme');
-  if (theme) theme.parentNode.insertBefore(btn, theme.nextSibling); else if (bar) bar.appendChild(btn);
+  var row = document.getElementById('snowRow'), tg = document.getElementById('snowTg');
+  if (row && tg) {
+    /* new header: an On/Off switch inside the menu */
+    tg.innerHTML = '<button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button>';
+    var paint = function () { tg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-v') === 'off') === off)); }); };
+    tg.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var want = b.getAttribute('data-v') === 'off'; if (want === off) return; btn.onclick(); paint(); };
+    row.hidden = false; paint();
+  } else {
+    var theme = document.querySelector('.bar-top .theme');
+    if (theme) theme.parentNode.insertBefore(btn, theme.nextSibling); else if (bar) bar.appendChild(btn);
+  }
   if (!off) start(); else cv.hidden = true;
 })();
