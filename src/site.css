@@ -992,3 +992,25 @@ html { scroll-padding-top: 76px; }
 .ck-b .ck-y { background: var(--trace); color: var(--on-trace); }
 @media (max-width: 600px) { .ck { left: 8px; right: 8px; bottom: 8px; width: auto; } }
 .wrap:has(> .nav-top:first-child) { padding-top: 0; }
+/* switch: where did your profit go */
+.pf { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border: 1px solid var(--edge-hi); background: var(--trace-soft); }
+.pf .sw-h3 { margin: 0; }
+.pf-head { margin: 0; font-family: var(--f-hud); font-weight: 700; font-size: clamp(1.5rem, 3.4vw, 2rem); line-height: 1.1; color: var(--ink); }
+.pf-sub { margin: 0; color: var(--dim); max-width: 72ch; }
+.pf-bars { display: flex; flex-direction: column; gap: 12px; }
+.pf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: end; }
+.pf-l { color: var(--dim); font-size: 0.92rem; min-width: 0; }
+.pf-v { font-size: 0.92rem; color: var(--dim); white-space: nowrap; }
+.pf-v b { color: var(--ink); font-family: var(--f-hud); font-size: 1.15rem; }
+.pf-t { grid-column: 1 / -1; position: relative; display: flex; height: 16px; background: var(--well); border: 1px solid var(--edge); }
+.pf-t i { display: block; height: 100%; }
+.pf-kept, .pf-key .pf-kept { background: var(--trace); }
+.pf-brk, .pf-key .pf-brk { background: var(--lock); }
+.pf-fee, .pf-key .pf-fee { background: var(--dim); opacity: 0.75; }
+.pf-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); }
+.pf-key { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.84rem; color: var(--dim); }
+.pf-key span { display: inline-flex; align-items: center; gap: 6px; }
+.pf-key i { display: inline-block; width: 12px; height: 12px; }
+.pf-key .pf-mk { position: static; display: inline-block; width: 2px; height: 14px; margin: 0; }
+@media (max-width: 640px) { .pf { padding: 14px 12px; } .pf .pf-c { display: none; } }
+@media (max-width: 380px) { #sw-out .sw-st th, #sw-out .sw-st td { padding-inline: 6px; font-size: 0.82rem; } }

@@ -117,7 +117,8 @@
     seg: ['segment', 'instrumenttype', 'insttype', 'assetclass', 'producttype', 'series'],
     status: ['status', 'orderstatus', 'tradestatus'],
     expiry: ['expirydate', 'expiry'],
-    lot: ['lotsize', 'marketlot']
+    lot: ['lotsize', 'marketlot'],
+    time: ['orderexecutiontime', 'tradetime', 'executiontime', 'ordertime', 'time']
   };
   var PREFIX = { date: 1, qty: 1, price: 1, value: 1, sym: 1, order: 1, trade: 1 };
   function norm(h) { return String(h == null ? '' : h).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(rs|inr)$/, ''); }
@@ -133,7 +134,7 @@
           if (r < rank) { rank = r; best = i; }
         });
       });
-      if (best >= 0) { map[f] = best; used[best] = 1; score += f === 'seg' || f === 'status' || f === 'expiry' || f === 'lot' ? 0.5 : 1; }
+      if (best >= 0) { map[f] = best; used[best] = 1; score += f === 'seg' || f === 'status' || f === 'expiry' || f === 'lot' || f === 'time' ? 0.5 : 1; }
     });
     return { map: map, score: score };
   }
@@ -166,6 +167,15 @@
     if ((m = /^(\d{1,2})(?:st|nd|rd|th)?[\-\/ ]?([A-Za-z]{3,9})[\-\/ ,]*(\d{2,4})\b/.exec(s)) && MON[m[2].slice(0, 3).toLowerCase()]) return ymd(m[3], MON[m[2].slice(0, 3).toLowerCase()], m[1]);
     if ((m = /^([A-Za-z]{3,9})[\-\/ ]+(\d{1,2}),?[\-\/ ]+(\d{4})/.exec(s)) && MON[m[1].slice(0, 3).toLowerCase()]) return ymd(m[3], MON[m[1].slice(0, 3).toLowerCase()], m[2]);
     return '';
+  }
+
+  /* seconds since midnight from a time or date-time cell, or -1 */
+  function secs(v) {
+    if (typeof v === 'number' || /^\d+\.\d+$/.test(String(v))) { var fr = +v % 1; return fr > 0 ? Math.round(fr * 86400) : -1; }
+    var m = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/.exec(String(v == null ? '' : v));
+    if (!m) return -1;
+    var h = +m[1]; if (m[4]) { var pm = /p/i.test(m[4]); h = h === 12 ? (pm ? 12 : 0) : pm ? h + 12 : h; }
+    return h * 3600 + +m[2] * 60 + (+m[3] || 0);
   }
 
   /* ---------------- what kind of trade ---------------- */
@@ -219,7 +229,8 @@
       if (!(p > 0)) p = Math.abs(v) / q;
       var val = q > 0 && p > 0 ? q * p : Math.abs(v);
       if (!d || !sym || !sd || !(val > 0)) { skipped++; return; }
-      out.push({ d: d, sym: sym, symU: sym.toUpperCase(), side: sd, q: q, v: val, oid: String(g('order') || '').trim(), tid: String(g('trade') || '').trim(),
+      var ts = secs(g('time')); if (ts < 0) ts = secs(g('date'));
+      out.push({ d: d, ts: ts, sym: sym, symU: sym.toUpperCase(), side: sd, q: q, v: val, oid: String(g('order') || '').trim(), tid: String(g('trade') || '').trim(),
         exch: g('exch'), seg: g('seg'), exp: g('expiry'), lot: num(g('lot')) });
     });
     return { trades: out, skipped: skipped, cancelled: cancelled, headers: rows[hdr], hdr: hdr, map: map };
@@ -237,15 +248,15 @@
     trades.forEach(function (t) {
       var k = t.tid ? 't|' + t.tid + '|' + t.oid + '|' + t.symU + '|' + t.d : '';
       if (k) { if (seen[k]) return; seen[k] = 1; }
-      t.fam = family(t); list.push(t);
+      t.fam = family(t); t.i = list.length; list.push(t);
     });
     /* fills of one order become one order: brokerage is charged per order */
     var orders = [], byKey = {};
     list.forEach(function (t, i) {
       var k = t.oid ? t.fam + '|' + t.oid + '|' + t.d + '|' + t.side + '|' + t.symU : 'row' + i;
       var o = byKey[k];
-      if (!o) { o = byKey[k] = { d: t.d, sym: t.symU, side: t.side, q: 0, v: 0, fam: t.fam, opt: isOpt(t), lot: t.lot > 0 ? t.lot : 0 }; orders.push(o); }
-      o.q += t.q; o.v += t.v;
+      if (!o) { o = byKey[k] = { d: t.d, sym: t.symU, side: t.side, q: 0, v: 0, fam: t.fam, opt: isOpt(t), lot: t.lot > 0 ? t.lot : 0, mq: 0 }; orders.push(o); }
+      o.q += t.q; o.v += t.v; t.ord = o;
     });
     /* equity: same-day buys and sells of a stock are intraday, the rest is delivery */
     var days = {}, dpDays = 0;
@@ -256,6 +267,56 @@
     });
     var anyIntra = false;
     Object.keys(days).forEach(function (k) { var g = days[k]; g.i = Math.min(g.b, g.s); if (g.i > 0) anyIntra = true; if (g.s - g.i > 1e-9) dpDays++; });
+    /* realised profit, first in first out, so charges can be set against it.
+       Each order records how much of it was closed (mq), so only those charges count against the profit. */
+    var pBy = {}, gross = 0, unmatchedSell = 0, openPos = 0, heldStocks = 0, dpFr = [];
+    var addP = function (sg, x) { pBy[sg] = (pBy[sg] || 0) + x; gross += x; };
+    var cashBy = {};
+    orders.forEach(function (o) { if (o.fam === 'cash') (cashBy[o.sym] || (cashBy[o.sym] = [])).push(o); });
+    Object.keys(cashBy).forEach(function (sym) {
+      var os = cashBy[sym].slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), held = [], i = 0;
+      while (i < os.length) {
+        var d = os[i].d, day = [];
+        while (i < os.length && os[i].d === d) day.push(os[i++]);
+        var g = days[d + '|' + sym], bq = 0, bv = 0, sq = 0, sv = 0;
+        day.forEach(function (o) { if (o.side === 'B') { bq += o.q; bv += o.v; } else { sq += o.q; sv += o.v; } });
+        if (g.i > 0) { addP('intra', g.i * (sv / sq - bv / bq)); day.forEach(function (o) { o.mq += o.q * g.i / (o.side === 'B' ? bq : sq); }); }
+        day.forEach(function (o) { if (o.side !== 'B') return; var r = o.q * (1 - g.i / bq); if (r > 1e-9) held.push({ q: r, p: o.v / o.q, o: o }); });
+        var dSell = 0, dMatched = 0;
+        day.forEach(function (o) {
+          if (o.side !== 'S') return;
+          var r = o.q * (1 - g.i / sq), p = o.v / o.q;
+          if (r <= 1e-9) return;
+          dSell += r;
+          while (r > 1e-9 && held.length) {
+            var L = held[0], k = Math.min(r, L.q);
+            addP('del', k * (p - L.p)); L.q -= k; r -= k; L.o.mq += k; o.mq += k; dMatched += k;
+            if (L.q <= 1e-9) held.shift();
+          }
+          if (r > 1e-9) unmatchedSell++;
+        });
+        if (dSell > 1e-9) dpFr.push(dMatched / dSell);
+      }
+      if (held.some(function (L) { return L.q > 1e-9; })) heldStocks++;
+    });
+    var derBy = {};
+    list.forEach(function (t) { if (t.fam !== 'cash') (derBy[t.symU] || (derBy[t.symU] = [])).push(t); });
+    Object.keys(derBy).forEach(function (sym) {
+      var ts = derBy[sym].slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.ts >= 0 && b.ts >= 0 && a.ts !== b.ts ? a.ts - b.ts : a.i - b.i; });
+      var open = [];
+      ts.forEach(function (t) {
+        var r = t.q, p = t.v / t.q, sg = DSEG[t.fam][isOpt(t) ? 1 : 0];
+        while (r > 1e-9 && open.length && open[0].side !== t.side) {
+          var L = open[0], k = Math.min(r, L.q);
+          addP(sg, k * (t.side === 'S' ? p - L.p : L.p - p));
+          L.q -= k; r -= k; L.t.ord.mq += k; t.ord.mq += k;
+          if (L.q <= 1e-9) open.shift();
+        }
+        if (r > 1e-9) open.push({ side: t.side, q: r, p: p, t: t });
+      });
+      if (open.length) openPos++;
+    });
+
     /* F&O lots: from a lot-size column if there is one, else the largest lot that fits every order of that contract month */
     var lotG = {};
     orders.forEach(function (o) { if (o.fam === 'cash' || o.lot) return; var k = underlying(o.sym) + '|' + o.d.slice(0, 7); lotG[k] = lotG[k] ? gcd(lotG[k], o.q) : Math.round(o.q); });
@@ -274,12 +335,14 @@
       }
       parts.forEach(function (pt) { var s = segs[pt[0]] || (segs[pt[0]] = { orders: 0, turnover: 0 }); s.turnover += pt[1]; });
       (segs[bseg] || (segs[bseg] = { orders: 0, turnover: 0 })).orders++;
-      return { d: o.d, side: o.side, v: o.v, bseg: bseg, parts: parts, lots: lots };
+      return { d: o.d, side: o.side, v: o.v, bseg: bseg, parts: parts, lots: lots, frac: o.q > 0 ? Math.min(1, o.mq / o.q) : 0 };
     });
     var ds = list.map(function (t) { return t.d; }).sort();
     var from = ds[0], to = ds[ds.length - 1];
     var span = from ? Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1 : 0;
-    return { orders: priced, dpDays: dpDays, segs: segs, nTrades: list.length, nOrders: priced.length, from: from, to: to, days: span,
+    var closed = priced.filter(function (o) { return o.frac > 1e-9; }).length;
+    return { orders: priced, dpDays: dpDays, segs: segs,
+      pnl: { gross: gross, by: pBy, closed: closed, unmatchedSell: unmatchedSell, openPos: openPos, heldStocks: heldStocks, dpFr: dpFr }, nTrades: list.length, nOrders: priced.length, from: from, to: to, days: span,
       anyIntra: anyIntra, lotsGuessed: lotsGuessed && priced.some(function (o) { return o.bseg !== 'del' && o.bseg !== 'intra'; }),
       skipped: (extra && extra.skipped) || 0, cancelled: (extra && extra.cancelled) || 0, files: (extra && extra.files) || [], broker: (extra && extra.broker) || '' };
   }
@@ -315,22 +378,25 @@
   }
 
   /* ---------------- pricing ---------------- */
-  function priceAt(compute, plan, m) {
+  /* closed: count only the part of each order that closed a position (for the profit view) */
+  function priceAt(compute, plan, m, closed) {
     var by = {}, brok = 0, stat = 0, miss = {};
     var add = function (s, v) { by[s] = (by[s] || 0) + v; };
     for (var i = 0; i < m.orders.length; i++) {
-      var o = m.orders[i], B = o.side === 'B';
+      var o = m.orders[i], B = o.side === 'B', w = closed ? o.frac : 1;
+      if (!(w > 1e-9)) continue;
       var c = compute(plan, o.bseg, B ? o.v : 0, B ? 0 : o.v, 1, o.lots);
       if (!c) { miss[o.bseg] = 1; continue; }
-      var b = c.brok + c.gstBrok; brok += b; add(o.bseg, b);
-      if (o.parts.length === 1 && o.parts[0][0] === o.bseg) { stat += c.statutory; add(o.bseg, c.statutory); }
+      var b = (c.brok + c.gstBrok) * w; brok += b; add(o.bseg, b);
+      if (o.parts.length === 1 && o.parts[0][0] === o.bseg) { stat += c.statutory * w; add(o.bseg, c.statutory * w); }
       else for (var j = 0; j < o.parts.length; j++) {
         var pt = o.parts[j], c2 = compute(plan, pt[0], B ? pt[1] : 0, B ? 0 : pt[1], 1, 1);
         if (!c2) { miss[pt[0]] = 1; continue; }
-        stat += c2.statutory; add(pt[0], c2.statutory);
+        stat += c2.statutory * w; add(pt[0], c2.statutory * w);
       }
     }
-    var dp = plan.dp != null ? plan.dp * m.dpDays : 0;
+    var dpN = closed ? m.pnl.dpFr.reduce(function (a, x) { return a + x; }, 0) : m.dpDays;
+    var dp = plan.dp != null ? plan.dp * dpN : 0;
     if (dp) add('del', dp);
     return { total: brok + stat + dp, by: by, brok: brok, stat: stat, dp: dp, dpMissing: plan.dp == null && m.dpDays > 0, missing: Object.keys(miss) };
   }
@@ -345,6 +411,56 @@
   function fmtD(s) { var p = s.split('-'); return +p[2] + ' ' + MN[+p[1] - 1] + ' ' + p[0]; }
   function label(p) { return p.plan === 'Standard' || /^by /.test(p.plan) ? p.name + (/^by /.test(p.plan) ? ' ' + p.plan : '') : p.name + ' (' + p.plan.replace(/\s*\(default\)/i, '') + ')'; }
   function plural(n, w) { return n.toLocaleString('en-IN') + ' ' + w + (n === 1 ? '' : 's'); }
+
+  /* "Where did your profit go?": profit on the trades closed in the file, against the charges on those same trades */
+  function pct(x) { return x >= 10 ? Math.round(x) + '×' : Math.round(x * 100) + '%'; }
+  function profitBlock(compute, me, best, m, cheaper) {
+    var P = m.pnl; if (!P || !P.closed) return '';
+    var a = priceAt(compute, me, m, true), b = cheaper ? priceAt(compute, best, m, true) : null;
+    var G = P.gross, C = a.total, nm = label(me), bn = cheaper ? label(best) : '';
+    var fees = a.stat, brk = a.brok + a.dp;
+    var head, sub;
+    if (G > 0.5 && C < G) {
+      head = 'Charges took ' + pct(C / G) + ' of your profit';
+      sub = 'On the trades you closed, you made ' + inr(G) + ' before charges. ' + nm + ' charges came to ' + inr(C) + ': ' + inr(fees) + ' in STT, exchange fees and stamp duty, and ' + inr(brk) + ' in brokerage and DP. You kept ' + inr(G - C) + '.' +
+        (b ? ' At ' + bn + ' you’d have kept ' + inr(G - b.total) + ', with charges at ' + pct(b.total / G) + '.' : '');
+    } else if (G > 0.5) {
+      head = 'Charges were bigger than your profit';
+      sub = 'On the trades you closed, you made ' + inr(G) + ' before charges and paid ' + inr(C) + ' in charges at ' + nm + ', so you ended ' + inr(C - G) + ' down. ' + inr(fees) + ' of that was STT, exchange fees and stamp duty.' +
+        (b ? ' At ' + bn + ' charges would have been ' + inr(b.total) + (b.total < G ? ', leaving you ' + inr(G - b.total) + ' ahead.' : '.') : '');
+    } else {
+      head = 'Charges added ' + inr(C) + ' to your losses';
+      sub = 'Before charges you were down ' + inr(-G) + ' on the trades you closed. Charges at ' + nm + ' took that to ' + inr(-G + C) + ': ' + inr(fees) + ' in STT, exchange fees and stamp duty, and ' + inr(brk) + ' in brokerage and DP.' +
+        (b ? ' At ' + bn + ' they’d have added ' + inr(b.total) + '.' : '');
+    }
+    var S = Math.max(G > 0 ? G : 0, C, b ? b.total : 0, 1);
+    var w = function (x) { return Math.max(0, x / S * 100).toFixed(2) + '%'; };
+    var row = function (name, r) {
+      var kept = G - r.total;
+      return '<div class="pf-row"><span class="pf-l">' + esc(name) + '</span><span class="pf-v">' + (G > 0.5 ? (kept >= 0 ? 'You keep <b>' + inr(kept) + '</b>' : '<b>' + inr(-kept) + '</b> down') : 'Charges <b>' + inr(r.total) + '</b>') + '</span>' +
+        '<span class="pf-t">' + (r.stat > 0 ? '<i class="pf-fee" style="width:' + w(r.stat) + '"></i>' : '') + '<i class="pf-brk" style="width:' + w(r.brok + r.dp) + '"></i>' + (G > 0.5 && kept > 0 ? '<i class="pf-kept" style="width:' + w(kept) + '"></i>' : '') +
+        (G > 0.5 ? '<b class="pf-mark" style="left:' + w(G) + '" title="Profit before charges"></b>' : '') + '</span></div>';
+    };
+    var segs = ORDER.filter(function (s2) { return P.by[s2] != null; });
+    var tr = segs.map(function (s2) {
+      var g = P.by[s2], c = a.by[s2] || 0, cb = b ? b.by[s2] || 0 : 0;
+      var cell = function (x) { return '<td class="num"><span class="' + (x >= 0 ? 'sw-pos' : 'sw-neg') + '">' + (x < 0 ? '\u2212' : '') + inr(Math.abs(x)) + '</span></td>'; };
+      return '<tr><th scope="row">' + SEG_NAME[s2] + '</th>' + cell(g) + '<td class="num pf-c">' + inr(c) + '</td>' + cell(g - c) + (b ? cell(g - cb) : '') + '</tr>';
+    }).join('');
+    var notes = ['Profit is worked out first in, first out, from the trades in this file. A stock bought and sold the same day counts as intraday.'];
+    var left = [];
+    if (P.unmatchedSell) left.push(plural(P.unmatchedSell, 'sell') + ' of shares bought before the file starts');
+    if (P.openPos) left.push(plural(P.openPos, 'contract') + ' still open or held to expiry');
+    if (P.heldStocks) left.push(plural(P.heldStocks, 'stock') + ' you still held at the end of the file');
+    if (left.length) notes.push('Left out, with their charges: ' + left.slice(0, -1).join(', ') + (left.length > 1 ? ' and ' : '') + left[left.length - 1] + '. Their full result isn’t in the file.');
+    if (C < priceAt(compute, me, m).total - 1) notes.push('Charges here are only those on the trades you closed, so they are less than the total above.');
+    return '<section class="pf" aria-labelledby="pf-h"><h3 class="sw-h3" id="pf-h">Where did your profit go?</h3>' +
+      '<p class="pf-head">' + esc(head) + '</p><p class="pf-sub">' + esc(sub) + '</p>' +
+      '<div class="pf-bars">' + row(nm + ' (yours)', a) + (b ? row(bn + ' (cheapest)', b) : '') + '</div>' +
+      '<p class="pf-key">' + (G > 0.5 ? '<span><i class="pf-kept"></i>Kept</span>' : '') + '<span><i class="pf-brk"></i>Brokerage and DP</span><span><i class="pf-fee"></i>STT, exchange fees, stamp duty</span>' + (G > 0.5 ? '<span><b class="pf-mark pf-mk"></b>Profit before charges</span>' : '') + '</p>' +
+      '<div class="table-scroll"><table class="ex-t gt sw-t sw-st"><thead><tr><th scope="col">Trades</th><th scope="col" class="num sw-wrap">Before charges</th><th scope="col" class="num pf-c">Charges</th><th scope="col" class="num sw-wrap">After charges</th>' + (b ? '<th scope="col" class="num sw-wrap">At ' + esc(best.name) + '</th>' : '') + '</tr></thead><tbody>' + tr + '</tbody></table></div>' +
+      '<ul class="sw-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section>';
+  }
 
   function render(compute, plans, id, m, site) {
     var me = plans.filter(function (p) { return p.id === id; })[0] || plans[0];
@@ -384,9 +500,9 @@
       var no = m.segs[s].orders || 0;
       return '<tr><th scope="row">' + SEG_NAME[s] + '<small class="sw-o-m">' + plural(no, 'order') + '</small></th><td class="num sw-o">' + no.toLocaleString('en-IN') + '</td><td class="num">' + amt(m.segs[s].turnover) + '</td><td class="num">' + inr(a) + '</td>' + (save >= 0.5 ? '<td class="num">' + inr(b) + '</td>' : '') + '</tr>';
     }).join('');
-    var whatIn = '<h3 class="sw-h3">What was in your file</h3><div class="table-scroll"><table class="ex-t gt sw-t sw-st"><thead><tr><th scope="col">Trades</th><th scope="col" class="num sw-o">Orders</th><th scope="col" class="num">Turnover</th><th scope="col" class="num">' + esc(me.name) + '</th>' + (save >= 0.5 ? '<th scope="col" class="num">' + esc(best.p.name) + '</th>' : '') + '</tr></thead><tbody>' + segRows + '</tbody></table></div>';
+    var whatIn = '<h3 class="sw-h3">What was in your file</h3><div class="table-scroll"><table class="ex-t gt sw-t sw-st"><thead><tr><th scope="col">Trades</th><th scope="col" class="num sw-o">Orders</th><th scope="col" class="num">Turnover</th><th scope="col" class="num sw-wrap">' + esc(me.name) + '</th>' + (save >= 0.5 ? '<th scope="col" class="num sw-wrap">' + esc(best.p.name) + '</th>' : '') + '</tr></thead><tbody>' + segRows + '</tbody></table></div>';
     var parts = [['Brokerage and GST on it', mine.brok, best.y.brok], ['DP charges on delivery sells', mine.dp, best.y.dp], ['STT, exchange fees, stamp duty and GST on fees', mine.stat, best.y.stat]];
-    var money = '<h3 class="sw-h3">Where the money went</h3><div class="table-scroll"><table class="ex-t gt sw-t sw-st"><thead><tr><th scope="col">Charge</th><th scope="col" class="num">' + esc(me.name) + '</th>' + (save >= 0.5 ? '<th scope="col" class="num">' + esc(best.p.name) + '</th>' : '') + '</tr></thead><tbody>' +
+    var money = '<h3 class="sw-h3">Where the money went</h3><div class="table-scroll"><table class="ex-t gt sw-t sw-st"><thead><tr><th scope="col">Charge</th><th scope="col" class="num sw-wrap">' + esc(me.name) + '</th>' + (save >= 0.5 ? '<th scope="col" class="num sw-wrap">' + esc(best.p.name) + '</th>' : '') + '</tr></thead><tbody>' +
       parts.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td class="num">' + inr(x[1]) + '</td>' + (save >= 0.5 ? '<td class="num">' + inr(x[2]) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>' +
       '<p class="sw-rank">' + inr(mine.stat) + ' of your ' + inr(mine.total) + ' is taxes and exchange fees that every broker collects. Only brokerage and DP charges change when you switch.</p>';
     var notes = [];
@@ -398,6 +514,7 @@
     return '<div class="verdict2 sw-v"><span class="k2">' + esc(k2) + '</span><span class="w2">' + esc(head) + '</span><span class="x2">' + esc(sub) + '</span></div>' +
       '<div class="sw-bars">' + bar(label(me) + ' (yours)', mine.total, 'me') + (save >= 0.5 ? bar(label(best.p) + ' (cheapest)', best.y.total, 'best') : '') + '</div>' +
       '<p class="sw-rank">' + esc(label(me)) + ' ranks <b>' + pos + (pos === 1 ? 'st' : pos === 2 ? 'nd' : pos === 3 ? 'rd' : 'th') + ' of ' + ok.length + '</b> plans for these trades. The dearest, ' + esc(label(dear.p)) + ', would have charged ' + inr(dear.y.total) + '.' + (skippedPlans ? ' ' + skippedPlans + ' plan' + (skippedPlans > 1 ? 's don’t' : ' doesn’t') + ' offer every segment in your file and ' + (skippedPlans > 1 ? 'are' : 'is') + ' left out.' : '') + '</p>' +
+      profitBlock(compute, me, best.p, m, save >= 0.5) +
       '<h3 class="sw-h3">Cheapest plans for these trades</h3><div class="table-scroll"><table class="ex-t gt sw-t"><thead><tr><th scope="col">#</th><th scope="col">Plan</th><th scope="col" class="num">Charges</th><th scope="col" class="num sw-wrap">You’d have saved</th><th scope="col" class="sw-amc-h">Demat AMC</th></tr></thead><tbody>' + table + '</tbody></table></div>' +
       whatIn + money + '<ul class="sw-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' + actions(false);
   }
