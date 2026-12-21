@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-17-zerodha-mtf-no-ddpi-bse",
+   "d": "2026-12-17",
+   "who": "Zerodha",
+   "tag": "New product",
+   "title": "Zerodha drops the DDPI requirement for margin trading and adds BSE MTF",
+   "body": "Zerodha's margin trading facility no longer needs DDPI or POA for F&O stocks and eligible ETFs, now works on BSE as well as NSE, and gets a separate MTF P&L report. Funding limits rise to ₹12 crore per Nifty 500 stock and ₹50 crore per account; interest stays at 0.04% a day.",
+   "srcName": "Zerodha Z-Connect",
+   "srcUrl": "https://zerodha.com/z-connect/business-updates/mtf-updates-no-ddpi-requirement-better-pl-reporting-and-more",
+   "addedAt": "2026-12-21T01:11:36Z"
+  },
+  {
    "id": "2026-12-17-industry-bse-transaction-charges-2027",
    "d": "2026-12-17",
    "who": "Industry",
