@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-18-sebi-common-advertisement-code",
+   "d": "2026-12-18",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI sets one ad code for brokers, with prior approval for celebrity ads",
+   "body": "From 8 April 2027, stock brokers and other SEBI-regulated firms must get celebrity ads cleared by their supervisory body before release and report other ads within three working days. Ads must carry standard risk warnings in at least size 10 type.",
+   "srcName": "TaxGuru",
+   "srcUrl": "https://taxguru.in/sebi/common-advertisement-code-sebi-regulated-entities.html",
+   "addedAt": "2026-12-21T20:11:30Z"
+  },
+  {
    "id": "2026-12-17-zerodha-mtf-no-ddpi-bse",
    "d": "2026-12-17",
    "who": "Zerodha",
