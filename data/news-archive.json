@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-22-sebi-sme-ipo-one-share-lot",
+   "d": "2026-12-22",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI approves one-share trading in SME stocks and halves the SME IPO minimum",
+   "body": "SEBI's board on 22 December cut the minimum SME IPO application from ₹2 lakh to ₹1 lakh and the SME trading lot to one share. The IPO rules follow Gazette notification with a 90-day transition; the one-share lot starts on a date to be set by circular.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/key-decisions-taken-in-the-sebi-board-meeting-dated-22nd-december-2026_106422.html",
+   "addedAt": "2026-12-22T13:11:46Z"
+  },
+  {
    "id": "2026-12-21-upstox-direct-bonds-obpp-launch",
    "d": "2026-12-21",
    "who": "Upstox",

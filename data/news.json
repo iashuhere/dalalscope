@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-22T12:12:26Z",
+ "updatedAt": "2026-12-22T13:11:46Z",
  "items": [
+  {
+   "id": "2026-12-22-sebi-sme-ipo-one-share-lot",
+   "d": "2026-12-22",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI approves one-share trading in SME stocks and halves the SME IPO minimum",
+   "body": "SEBI's board on 22 December cut the minimum SME IPO application from ₹2 lakh to ₹1 lakh and the SME trading lot to one share. The IPO rules follow Gazette notification with a 90-day transition; the one-share lot starts on a date to be set by circular.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/key-decisions-taken-in-the-sebi-board-meeting-dated-22nd-december-2026_106422.html",
+   "addedAt": "2026-12-22T13:11:46Z"
+  },
   {
    "id": "2026-12-21-upstox-direct-bonds-obpp-launch",
    "d": "2026-12-21",
@@ -428,17 +439,6 @@
    "body": "The messages and risk disclosures go on every broker’s website landing page from 1 November 2026, and on app landing pages on alternate days.",
    "srcName": "TaxGuru",
    "srcUrl": "https://taxguru.in/sebi/sebi-mandates-investor-awareness-messages-broker-websites-apps-november-1.html",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-04-01-zerodha-per-intraday-order-for",
-   "d": "2026-04-01",
-   "who": "Zerodha",
-   "tag": "Pricing",
-   "title": "₹40 per intraday F&O order for some Zerodha accounts",
-   "body": "Accounts that break the 50% cash-margin requirement with a cash shortfall above ₹5 lakh pay ₹40 instead of ₹20 per F&O order. Equity delivery stays free.",
-   "srcName": "Inc42",
-   "srcUrl": "https://inc42.com/buzz/zerodha-raises-fo-charges-to-%E2%82%B940-per-order-for-certain-intraday-trades/",
    "addedAt": "2026-10-26T12:00:00Z"
   }
  ]
