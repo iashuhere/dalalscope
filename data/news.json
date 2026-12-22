@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-22T05:11:17Z",
+ "updatedAt": "2026-12-22T09:11:30Z",
  "items": [
   {
    "id": "2026-12-21-upstox-direct-bonds-obpp-launch",
@@ -55,6 +55,17 @@
    "srcName": "Nation Press",
    "srcUrl": "https://www.nationpress.com/business/bse-raises-sensex-bankex-options-fees",
    "addedAt": "2026-12-17T20:11:38Z"
+  },
+  {
+   "id": "2026-12-16-industry-trading-suspension-unverifiable-firms",
+   "d": "2026-12-16",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "Exchanges can suspend trading in listed firms that cannot be verified",
+   "body": "An NSE circular of 14 December gives such firms 21 days to respond, with suspension after 30 days' public notice. After 15 days, shares may trade only on the first trading day of each week for six months, and brokers must get client confirmation before taking buy orders.",
+   "srcName": "TaxGuru",
+   "srcUrl": "https://taxguru.in/sebi/nse-issues-sop-trading-suspension-non-compliant-listed-companies.html",
+   "addedAt": "2026-12-22T09:11:30Z"
   },
   {
    "id": "2026-12-16-angel-one-six-baskets-discontinued",
