@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-22T09:11:30Z",
+ "updatedAt": "2026-12-22T12:12:26Z",
  "items": [
   {
    "id": "2026-12-21-upstox-direct-bonds-obpp-launch",
@@ -77,6 +77,17 @@
    "srcName": "Angel One News",
    "srcUrl": "https://www.angelone.in/news/product-updates/angel-one-to-discontinue-active-management-of-6-investment-baskets-from-december-31-2026",
    "addedAt": "2026-12-22T05:11:17Z"
+  },
+  {
+   "id": "2026-12-15-mstock-renamed-maps-mirae",
+   "d": "2026-12-15",
+   "who": "m.Stock",
+   "tag": "Rebrand",
+   "title": "m.Stock is renamed MAPS, short for Mirae Asset Portfolio Service",
+   "body": "Mirae Asset has rebranded its Indian broker m.Stock as MAPS. The old mstock.com address now redirects to miraeassetmaps.in, and the app is listed under the new name. The pricing page still shows a flat ₹10 per order and zero AMC.",
+   "srcName": "Inshorts",
+   "srcUrl": "https://inshorts.com/en/news/investing-is-more-than-just-stocks--explore-maps--mirae-asset-1797309000825",
+   "addedAt": "2026-12-22T12:12:26Z"
   },
   {
    "id": "2026-12-15-sebi-dormant-demat-accounts-freeze",
@@ -428,17 +439,6 @@
    "body": "Accounts that break the 50% cash-margin requirement with a cash shortfall above ₹5 lakh pay ₹40 instead of ₹20 per F&O order. Equity delivery stays free.",
    "srcName": "Inc42",
    "srcUrl": "https://inc42.com/buzz/zerodha-raises-fo-charges-to-%E2%82%B940-per-order-for-certain-intraday-trades/",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-04-01-sebi-stt-hike-takes-effect",
-   "d": "2026-04-01",
-   "who": "SEBI",
-   "tag": "Tax change",
-   "title": "F&O STT hike takes effect",
-   "body": "STT on futures rose from 0.02% to 0.05% of sell value, and on options from 0.10% to 0.15% of premium. STT on exercised options went from 0.125% to 0.15%.",
-   "srcName": "5paisa",
-   "srcUrl": "https://www.5paisa.com/news/stt-hike-on-fo-to-take-effect-from-april-1-amid-rising-options-activity",
    "addedAt": "2026-10-26T12:00:00Z"
   }
  ]
