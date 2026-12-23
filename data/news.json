@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-23T05:11:17Z",
+ "updatedAt": "2026-12-23T07:11:49Z",
  "items": [
   {
    "id": "2026-12-23-industry-nbcc-fo-exclusion",
@@ -11,6 +11,17 @@
    "srcName": "Zerodha Bulletin",
    "srcUrl": "https://zerodha.com/marketintel/bulletin/466090/exclusion-of-fo-contracts-on-1-security-from-february-24-2027",
    "addedAt": "2026-12-23T05:11:17Z"
+  },
+  {
+   "id": "2026-12-22-industry-2027-trading-holidays",
+   "d": "2026-12-22",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "NSE and BSE to close on 10 weekdays in 2027, with Diwali muhurat trading on 29 October",
+   "body": "The 2027 calendars released on 22 December list closures on 26 January, 10, 22 and 26 March, 14, 15 and 19 April, 17 May, 16 June and 29 October. They cover equity and equity derivatives. Muhurat session timings will be announced later.",
+   "srcName": "INDmoney",
+   "srcUrl": "https://www.indmoney.com/blog/stocks/stock-market-holidays-2027-announced-by-nse-and-bse",
+   "addedAt": "2026-12-23T07:11:49Z"
   },
   {
    "id": "2026-12-22-sebi-smc-global-penalty",
@@ -428,17 +439,6 @@
    "body": "Dhan added 13,624 active clients in September, the third-highest net addition among the top 10 brokers, and held 8th place on NSE. It was the twelfth straight month of growth.",
    "srcName": "PNI News",
    "srcUrl": "https://www.pninews.com/dhan-crosses-11-2-lakh-active-clients-records-third-highest-additions-among-top-10-brokers-in-september/",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-10-09-kotak-neo-securities-renames-its-retail",
-   "d": "2026-10-09",
-   "who": "Kotak Neo",
-   "tag": "Rebrand",
-   "title": "Kotak Securities renames its retail business Kotak Neo",
-   "body": "Kotak Securities Ltd stays the legal entity and existing accounts are unchanged. The brand now spans trading, investing and wealth, including a Private Client Group and Connect Plus for distributors.",
-   "srcName": "Business Minutes",
-   "srcUrl": "https://www.businessminutes.in/2026/10/kotak-securities-rebrands-as-kotak-neo-unveils-unified-investment-ecosystem.html",
    "addedAt": "2026-10-26T12:00:00Z"
   }
  ]
