@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-23-industry-nbcc-fo-exclusion",
+   "d": "2026-12-23",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "NSE to drop NBCC futures and options from 24 February 2027",
+   "body": "NSE will add no new expiry months for NBCC (India) contracts under SEBI's stock selection criteria. The existing December, January and February contracts trade until they expire. Separately, seven stocks including Groww, Lenskart and Wockhardt enter F&O on 30 December.",
+   "srcName": "Zerodha Bulletin",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466090/exclusion-of-fo-contracts-on-1-security-from-february-24-2027",
+   "addedAt": "2026-12-23T05:11:17Z"
+  },
+  {
    "id": "2026-12-22-sebi-smc-global-penalty",
    "d": "2026-12-22",
    "who": "SEBI",

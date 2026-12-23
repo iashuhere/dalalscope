@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-23T04:11:47Z",
+ "updatedAt": "2026-12-23T05:11:17Z",
  "items": [
+  {
+   "id": "2026-12-23-industry-nbcc-fo-exclusion",
+   "d": "2026-12-23",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "NSE to drop NBCC futures and options from 24 February 2027",
+   "body": "NSE will add no new expiry months for NBCC (India) contracts under SEBI's stock selection criteria. The existing December, January and February contracts trade until they expire. Separately, seven stocks including Groww, Lenskart and Wockhardt enter F&O on 30 December.",
+   "srcName": "Zerodha Bulletin",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466090/exclusion-of-fo-contracts-on-1-security-from-february-24-2027",
+   "addedAt": "2026-12-23T05:11:17Z"
+  },
   {
    "id": "2026-12-22-sebi-smc-global-penalty",
    "d": "2026-12-22",
@@ -428,17 +439,6 @@
    "body": "Kotak Securities Ltd stays the legal entity and existing accounts are unchanged. The brand now spans trading, investing and wealth, including a Private Client Group and Connect Plus for distributors.",
    "srcName": "Business Minutes",
    "srcUrl": "https://www.businessminutes.in/2026/10/kotak-securities-rebrands-as-kotak-neo-unveils-unified-investment-ecosystem.html",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-10-02-industry-upi-fee-payments-brokers",
-   "d": "2026-10-02",
-   "who": "Industry",
-   "tag": "Pricing",
-   "title": "0.02% UPI fee on payments to brokers starts 15 October",
-   "body": "UPI payments to brokers and mutual funds carry a 0.02% merchant fee capped at ₹300 (plus GST), paid by the broker. Reuters reports Zerodha and others are weighing new client charges or mandate-based payments to offset it.",
-   "srcName": "Reuters via TradingView",
-   "srcUrl": "https://www.tradingview.com/news/moodys:c12946d5a1409:0-brokerages-weigh-new-charges-mandates-as-upi-mdr-set-to-take-effect/",
    "addedAt": "2026-10-26T12:00:00Z"
   }
  ]
