@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-23-sebi-infinity-software-algo-ban",
+   "d": "2026-12-23",
+   "who": "SEBI",
+   "tag": "Penalty",
+   "title": "SEBI bars Infinity Software Solution group over trading tips sold as algo software",
+   "body": "An interim order of 23 December impounds ₹47.59 crore and bars the linked firms, including Infinix Infotech and Winwealth Algos, from the market. SEBI's initial finding, after 55 complaints, is that they gave unregistered advice with profit assurances. They have 21 days to reply.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/enforcement/orders/dec-2026/ex-parte-interim-order-in-the-matter-of-infinity-software-solution-and-others_106449.html",
+   "addedAt": "2026-12-23T14:12:10Z"
+  },
+  {
    "id": "2026-12-23-industry-nbcc-fo-exclusion",
    "d": "2026-12-23",
    "who": "Industry",

@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-23T08:11:37Z",
+ "updatedAt": "2026-12-23T14:12:10Z",
  "items": [
+  {
+   "id": "2026-12-23-sebi-infinity-software-algo-ban",
+   "d": "2026-12-23",
+   "who": "SEBI",
+   "tag": "Penalty",
+   "title": "SEBI bars Infinity Software Solution group over trading tips sold as algo software",
+   "body": "An interim order of 23 December impounds ₹47.59 crore and bars the linked firms, including Infinix Infotech and Winwealth Algos, from the market. SEBI's initial finding, after 55 complaints, is that they gave unregistered advice with profit assurances. They have 21 days to reply.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/enforcement/orders/dec-2026/ex-parte-interim-order-in-the-matter-of-infinity-software-solution-and-others_106449.html",
+   "addedAt": "2026-12-23T14:12:10Z"
+  },
   {
    "id": "2026-12-23-industry-nbcc-fo-exclusion",
    "d": "2026-12-23",
@@ -429,17 +440,6 @@
    "srcName": "Free Press Journal",
    "srcUrl": "https://www.freepressjournal.in/business/angel-one-net-profit-jumps-582-to-335-crore-in-q2-fy27-total-users-reach-4-crore",
    "addedAt": "2026-10-31T02:46:07Z"
-  },
-  {
-   "id": "2026-10-14-industry-angel-one-closes-zerodha",
-   "d": "2026-10-14",
-   "who": "Industry",
-   "tag": "Market share",
-   "title": "Angel One closes in on Zerodha for the No. 2 spot",
-   "body": "September NSE active clients: Groww 1.34 crore (29.16% share), Zerodha 67.92 lakh (down 5,313), Angel One 67.56 lakh (up 36,956). Upstox fell 10,343 to 18.54 lakh.",
-   "srcName": "Inc42",
-   "srcUrl": "https://inc42.com/buzz/brokers-in-september-groww-strengthens-lead-angel-one-closes-in-on-zerodha/",
-   "addedAt": "2026-10-26T12:00:00Z"
   }
  ]
 }
