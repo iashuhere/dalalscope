@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-22-sebi-smc-global-penalty",
+   "d": "2026-12-22",
+   "who": "SEBI",
+   "tag": "Penalty",
+   "title": "SEBI fines SMC Global Securities ₹3 lakh over inspection lapses",
+   "body": "SEBI's 22 December order found that a dealer placed trades without proper client pre-trade confirmation, ₹46.73 crore of retained cash was misreported across five sample dates, and a client bank account was used for ₹12.16 lakh of dealings with authorised persons. SMC has 45 days to pay.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/enforcement/orders/dec-2026/adjudication-order-in-the-matter-of-inspection-of-smc-global-securities-limited_106417.html",
+   "addedAt": "2026-12-23T04:11:47Z"
+  },
+  {
    "id": "2026-12-22-sebi-sme-ipo-one-share-lot",
    "d": "2026-12-22",
    "who": "SEBI",
