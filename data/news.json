@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-23T07:11:49Z",
+ "updatedAt": "2026-12-23T08:11:37Z",
  "items": [
   {
    "id": "2026-12-23-industry-nbcc-fo-exclusion",
@@ -11,6 +11,17 @@
    "srcName": "Zerodha Bulletin",
    "srcUrl": "https://zerodha.com/marketintel/bulletin/466090/exclusion-of-fo-contracts-on-1-security-from-february-24-2027",
    "addedAt": "2026-12-23T05:11:17Z"
+  },
+  {
+   "id": "2026-12-22-zerodha-kite-cli-launch",
+   "d": "2026-12-22",
+   "who": "Zerodha",
+   "tag": "New product",
+   "title": "Zerodha launches Kite CLI, a free command-line tool for trading and data",
+   "body": "The open-source tool for macOS, Linux and Windows tracks markets and portfolios and can place, modify and cancel orders, including GTTs, without a paid Kite Connect subscription. Order commands only preview by default and need a confirm flag. AI coding agents can also run it.",
+   "srcName": "Zerodha Z-Connect",
+   "srcUrl": "https://zerodha.com/z-connect/featured/introducing-kite-cli",
+   "addedAt": "2026-12-23T08:11:37Z"
   },
   {
    "id": "2026-12-22-industry-2027-trading-holidays",
@@ -428,17 +439,6 @@
    "body": "September NSE active clients: Groww 1.34 crore (29.16% share), Zerodha 67.92 lakh (down 5,313), Angel One 67.56 lakh (up 36,956). Upstox fell 10,343 to 18.54 lakh.",
    "srcName": "Inc42",
    "srcUrl": "https://inc42.com/buzz/brokers-in-september-groww-strengthens-lead-angel-one-closes-in-on-zerodha/",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-10-10-dhan-crosses-lakh-active-clients",
-   "d": "2026-10-10",
-   "who": "Dhan",
-   "tag": "Growth",
-   "title": "Dhan crosses 11.2 lakh active clients",
-   "body": "Dhan added 13,624 active clients in September, the third-highest net addition among the top 10 brokers, and held 8th place on NSE. It was the twelfth straight month of growth.",
-   "srcName": "PNI News",
-   "srcUrl": "https://www.pninews.com/dhan-crosses-11-2-lakh-active-clients-records-third-highest-additions-among-top-10-brokers-in-september/",
    "addedAt": "2026-10-26T12:00:00Z"
   }
  ]

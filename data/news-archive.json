@@ -13,6 +13,17 @@
    "addedAt": "2026-12-23T05:11:17Z"
   },
   {
+   "id": "2026-12-22-zerodha-kite-cli-launch",
+   "d": "2026-12-22",
+   "who": "Zerodha",
+   "tag": "New product",
+   "title": "Zerodha launches Kite CLI, a free command-line tool for trading and data",
+   "body": "The open-source tool for macOS, Linux and Windows tracks markets and portfolios and can place, modify and cancel orders, including GTTs, without a paid Kite Connect subscription. Order commands only preview by default and need a confirm flag. AI coding agents can also run it.",
+   "srcName": "Zerodha Z-Connect",
+   "srcUrl": "https://zerodha.com/z-connect/featured/introducing-kite-cli",
+   "addedAt": "2026-12-23T08:11:37Z"
+  },
+  {
    "id": "2026-12-22-industry-2027-trading-holidays",
    "d": "2026-12-22",
    "who": "Industry",
