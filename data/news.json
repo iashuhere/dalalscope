@@ -1,6 +1,28 @@
 {
- "updatedAt": "2026-12-23T14:12:10Z",
+ "updatedAt": "2026-12-24T10:11:32Z",
  "items": [
+  {
+   "id": "2026-12-23-groww-5-crore-demat-accounts",
+   "d": "2026-12-23",
+   "who": "Groww",
+   "tag": "Growth",
+   "title": "Groww crosses 5 crore demat accounts, about a fifth of India's total",
+   "body": "Groww says it now holds over 5 crore of India's 24.6 crore demat accounts, a 20.48% share. It accounted for 27.19% of new demat accounts opened in 2026, and customer assets on the platform exceed ₹4 lakh crore.",
+   "srcName": "Elets BFSI",
+   "srcUrl": "https://bfsi.eletsonline.com/groww-crosses-5-crore-demat-accounts/",
+   "addedAt": "2026-12-24T10:11:32Z"
+  },
+  {
+   "id": "2026-12-23-industry-seven-new-fo-stocks",
+   "d": "2026-12-23",
+   "who": "Industry",
+   "tag": "New product",
+   "title": "Futures and options on seven more stocks start on 30 December",
+   "body": "New contracts will be available on Cupid, Groww parent Billionbrains Garage Ventures, HBL Engineering, Lenskart, Lloyds Metals and Energy, TD Power Systems and Wockhardt from 30 December 2026.",
+   "srcName": "Zerodha Bulletin",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466086/introduction-of-new-fo-contracts-on-7-individual-securities",
+   "addedAt": "2026-12-24T10:11:32Z"
+  },
   {
    "id": "2026-12-23-sebi-infinity-software-algo-ban",
    "d": "2026-12-23",
@@ -418,28 +440,6 @@
    "srcName": "Outlook Business",
    "srcUrl": "https://www.outlookbusiness.com/markets/sebi-reworks-closing-auction-weeks-after-launch-ends-its-say-in-derivatives-settlement",
    "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-10-19-upstox-sets-brokerage-physically-settled",
-   "d": "2026-10-19",
-   "who": "Upstox",
-   "tag": "Pricing",
-   "title": "Upstox sets 0.25% brokerage on physically settled stock F&O",
-   "body": "Stock F&O positions left open into physical settlement are charged 0.25% of the settled value. Netted-off positions pay 0.1%, plus exchange charges.",
-   "srcName": "Upstox announcements",
-   "srcUrl": "https://upstox.com/announcements/",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-10-16-angel-one-q2-profit-up-58",
-   "d": "2026-10-16",
-   "who": "Angel One",
-   "tag": "Growth",
-   "title": "Angel One Q2 profit rises 58% to ₹335 crore as users reach 4 crore",
-   "body": "Consolidated profit for July-September was ₹335 crore on gross revenue of ₹1,431.5 crore (up 18.9%). Operating margin was 45.1%, the user base hit 4 crore, and its share of retail equity turnover was 19.7%.",
-   "srcName": "Free Press Journal",
-   "srcUrl": "https://www.freepressjournal.in/business/angel-one-net-profit-jumps-582-to-335-crore-in-q2-fy27-total-users-reach-4-crore",
-   "addedAt": "2026-10-31T02:46:07Z"
   }
  ]
 }
