@@ -30,6 +30,10 @@
       "until": "2027-01-15"
     }
   ],
+  "productHunt": {
+    "url": "https://www.producthunt.com/products/dalalscope?launch=dalalscope",
+    "from": "2026-12-25T08:01:00Z"
+  },
   "season": {
     "name": "christmas",
     "from": "2026-12-19",

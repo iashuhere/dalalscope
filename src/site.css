@@ -1014,3 +1014,14 @@ html { scroll-padding-top: 76px; }
 .pf-key .pf-mk { position: static; display: inline-block; width: 2px; height: 14px; margin: 0; }
 @media (max-width: 640px) { .pf { padding: 14px 12px; } .pf .pf-c { display: none; } }
 @media (max-width: 380px) { #sw-out .sw-st th, #sw-out .sw-st td { padding-inline: 6px; font-size: 0.82rem; } }
+
+/* Product Hunt badge (self-made, no third-party request) */
+.hm-ph { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 16px; padding: 5px 12px 5px 5px; border: 1px solid rgb(255 97 84 / 0.6); border-radius: 999px; background: rgb(255 97 84 / 0.08); color: var(--ink); text-decoration: none; font-family: var(--f-hud); font-weight: 600; font-size: 1rem; letter-spacing: 0.01em; line-height: 1.2; }
+.hm-ph:hover { border-color: #FF6154; background: rgb(255 97 84 / 0.16); }
+.hm-ph b { font-weight: 700; }
+.hm-ph-i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #FF6154; display: grid; place-items: center; }
+.hm-ph-i svg { width: 10px; height: 10px; fill: #FFFFFF; }
+.hm-ph-go { color: #FF6154; font-weight: 700; }
+:root[data-theme="light"] .hm-ph { border-color: rgb(204 60 46 / 0.55); background: rgb(255 97 84 / 0.07); }
+:root[data-theme="light"] .hm-ph-i { background: #E5483A; }
+:root[data-theme="light"] .hm-ph-go { color: #C23A2C; }

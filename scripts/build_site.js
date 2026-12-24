@@ -57,10 +57,15 @@ const REPORT_BODY = 'Broker and plan:\nWhich charge looks wrong:\nCorrect rate:\
 const REPORT_URL = CONFIG.contactEmail ? 'mailto:' + CONFIG.contactEmail + '?subject=' + encodeURIComponent('Wrong rate on DalalScope') + '&body=' + encodeURIComponent(REPORT_BODY)
   : REPO_URL ? REPO_URL + '/issues/new?title=' + encodeURIComponent('Wrong rate: ') : '';
 const REPORT_ATTRS = REPORT_URL.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"';
+/* Product Hunt badge: shown from the launch time in site.config.json (PH_PREVIEW=1 shows it early for a local preview) */
+const PH_CFG = CONFIG.productHunt || {};
+const PH_URL = /^https:\/\/www\.producthunt\.com\/[^\s"'<>]+$/.test(PH_CFG.url || '') && (process.env.PH_PREVIEW === '1' || !PH_CFG.from || Date.now() >= Date.parse(PH_CFG.from)) ? PH_CFG.url : '';
+const PH_BADGE = PH_URL ? `<a class="hm-ph" href="${esc(PH_URL)}" target="_blank" rel="noopener"><span class="hm-ph-i" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 2.2l4.2 7H1.8z"/></svg></span><span>We’re on <b>Product Hunt</b></span><span class="hm-ph-go" aria-hidden="true">→</span></a>` : '';
 function siteLinks(root) {
   return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}switch/">Switch savings calculator</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`, `<li><a href="${root}privacy/">Privacy</a></li>`].concat(CONSENT ? ['<li><button type="button" class="foot-btn" data-ck-open>Cookie settings</button></li>'] : [])
     .concat(REPORT_URL ? [`<li><a href="${esc(REPORT_URL)}"${REPORT_ATTRS}>Report a wrong rate</a></li>`] : [])
-    .concat(CONFIG.contactEmail ? [`<li><a href="mailto:${esc(CONFIG.contactEmail)}">Contact</a></li>`] : []).join('');
+    .concat(CONFIG.contactEmail ? [`<li><a href="mailto:${esc(CONFIG.contactEmail)}">Contact</a></li>`] : [])
+    .concat(PH_URL ? [`<li><a href="${esc(PH_URL)}" target="_blank" rel="noopener">DalalScope on Product Hunt</a></li>`] : []).join('');
 }
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtISODate = (d) => { const p = d.split('-'); return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; };
@@ -322,7 +327,7 @@ function buildHome(preview) {
     MINE_OPTS: BROKERS.map((b) => `<option value="${esc(b.id)}">${esc(fullName(b))}</option>`).join(''),
     PLANS_SUB: esc(V.plansSub), PLIST: V.plist, SEG_CHIPS: segChips, CMP_CHIPS: cmpChips, NEWS: news,
     FAQ_SECTION: faqSection(items), RATES_SECTION: rateTable(root).replace(' id="rate-cards"', ''),
-    BROKER_LINKS: brokerLinks, SITE_LINKS: siteLinks(root),
+    BROKER_LINKS: brokerLinks, SITE_LINKS: siteLinks(root), PH_BADGE,
   };
   let body = read(path.join(SRC, '_body.html')).replace(/\{\{([A-Z0-9_]+)\}\}/g, (m, k) => { if (!(k in fill)) throw new Error('home template: no value for ' + k); return fill[k]; });
   const seedTag = `<script>window.__SEED=${JSON.stringify(seed).replace(/</g, '\\u003c')};</script>`;
