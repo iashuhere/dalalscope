@@ -1,6 +1,28 @@
 {
- "updatedAt": "2026-12-24T10:11:32Z",
+ "updatedAt": "2026-12-24T14:12:23Z",
  "items": [
+  {
+   "id": "2026-12-24-industry-upi-mdr-on-hold",
+   "d": "2026-12-24",
+   "who": "Industry",
+   "tag": "Pricing",
+   "title": "UPI fee on payments to stockbrokers stays on hold, with no start date",
+   "body": "The government told the Rajya Sabha that the UPI merchant charge, first due on 15 October 2026, remains on hold. It would cost brokers and mutual funds 0.02% of a payment, capped at ₹300. Merchants would pay it and may not pass it on to customers.",
+   "srcName": "CIOL",
+   "srcUrl": "https://www.ciol.com/news/upi-mdr-rollout-remains-on-hold-as-centre-defers-implementation-12943054",
+   "addedAt": "2026-12-24T14:12:23Z"
+  },
+  {
+   "id": "2026-12-23-sebi-cancels-eight-advisers-analysts",
+   "d": "2026-12-23",
+   "who": "SEBI",
+   "tag": "Penalty",
+   "title": "SEBI cancels eight adviser and research analyst registrations over unpaid fees",
+   "body": "The order of 23 December 2026 covers seven research analysts and one investment adviser, including Quant Broking and Dolat Capital Market. It cancels only their research or advisory registrations, for renewal fees unpaid since dates between 2019 and 2026.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/enforcement/orders/dec-2026/order-in-the-matter-of-certain-investment-advisers-and-research-analysts_106451.html",
+   "addedAt": "2026-12-24T14:12:23Z"
+  },
   {
    "id": "2026-12-23-groww-5-crore-demat-accounts",
    "d": "2026-12-23",
@@ -417,28 +439,6 @@
    "body": "Eligible resident individuals can buy about 2,000 US companies and 1,000 ETFs from $1. Brokerage is 0.1% capped at $10 an order plus GST, with a 0.5% currency markup. Runs through India INX Global Access at GIFT City.",
    "srcName": "Indian Startup News",
    "srcUrl": "https://indianstartupnews.com/news/nithin-kamath-led-zerodha-launches-us-stock-investing-on-kite-offers-access-to-2000-companies-12689088",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-10-19-angel-one-adds-shares-and-etfs",
-   "d": "2026-10-19",
-   "who": "Angel One",
-   "tag": "New product",
-   "title": "Angel One adds US shares and ETFs, brokerage-free until December",
-   "body": "US investing through GIFT City is rolling out in the app to selected users first, with full availability expected by mid-November. Brokerage is waived until December 2026; regulatory charges still apply.",
-   "srcName": "UNI India",
-   "srcUrl": "https://www.uniindia.com/business-economy/business-india-angel-one-us-stock-investing-rptng-in-dc-file/219558",
-   "addedAt": "2026-10-26T12:00:00Z"
-  },
-  {
-   "id": "2026-10-19-sebi-expiry-settlement-moves-off",
-   "d": "2026-10-19",
-   "who": "SEBI",
-   "tag": "Rule change",
-   "title": "Expiry settlement moves off the closing auction from 7 December",
-   "body": "Expiring stock derivatives will settle at each stock’s volume-weighted average price over the last 30 minutes of trading. Index contracts settle on index values built the same way. The closing auction still sets the cash close.",
-   "srcName": "Outlook Business",
-   "srcUrl": "https://www.outlookbusiness.com/markets/sebi-reworks-closing-auction-weeks-after-launch-ends-its-say-in-derivatives-settlement",
    "addedAt": "2026-10-26T12:00:00Z"
   }
  ]

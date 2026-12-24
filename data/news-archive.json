@@ -2,6 +2,28 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-24-industry-upi-mdr-on-hold",
+   "d": "2026-12-24",
+   "who": "Industry",
+   "tag": "Pricing",
+   "title": "UPI fee on payments to stockbrokers stays on hold, with no start date",
+   "body": "The government told the Rajya Sabha that the UPI merchant charge, first due on 15 October 2026, remains on hold. It would cost brokers and mutual funds 0.02% of a payment, capped at ₹300. Merchants would pay it and may not pass it on to customers.",
+   "srcName": "CIOL",
+   "srcUrl": "https://www.ciol.com/news/upi-mdr-rollout-remains-on-hold-as-centre-defers-implementation-12943054",
+   "addedAt": "2026-12-24T14:12:23Z"
+  },
+  {
+   "id": "2026-12-23-sebi-cancels-eight-advisers-analysts",
+   "d": "2026-12-23",
+   "who": "SEBI",
+   "tag": "Penalty",
+   "title": "SEBI cancels eight adviser and research analyst registrations over unpaid fees",
+   "body": "The order of 23 December 2026 covers seven research analysts and one investment adviser, including Quant Broking and Dolat Capital Market. It cancels only their research or advisory registrations, for renewal fees unpaid since dates between 2019 and 2026.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/enforcement/orders/dec-2026/order-in-the-matter-of-certain-investment-advisers-and-research-analysts_106451.html",
+   "addedAt": "2026-12-24T14:12:23Z"
+  },
+  {
    "id": "2026-12-23-groww-5-crore-demat-accounts",
    "d": "2026-12-23",
    "who": "Groww",
