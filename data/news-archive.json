@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-24-industry-cdsl-ecas-bank-deposits",
+   "d": "2026-12-24",
+   "who": "Industry",
+   "tag": "New product",
+   "title": "CDSL lets demat holders see bank deposits in their consolidated statement",
+   "body": "CDSL's Extended eCAS, launched on 24 December 2026, can show fixed and recurring deposits at participating banks alongside demat holdings, mutual funds and NPS. It is opt-in: demat holders register through the CAS login on CDSL's website and give consent.",
+   "srcName": "Business News Week",
+   "srcUrl": "https://businessnewsweek.in/business/cdsl-launches-extended-ecas-adding-bank-deposit-data-to-investors-consolidated-statement/",
+   "addedAt": "2026-12-25T09:12:13Z"
+  },
+  {
    "id": "2026-12-24-industry-upi-mdr-on-hold",
    "d": "2026-12-24",
    "who": "Industry",
