@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-28-industry-commodity-evening-session-1-january",
+   "d": "2026-12-28",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "Commodity markets to skip the evening session on 1 January 2027",
+   "body": "Commodity trading will run only in the morning session on Friday, 1 January 2027, with the evening session from 5 pm closed for New Year's Day. Zerodha says it will square off all intraday commodity positions at 4:50 pm that day.",
+   "srcName": "Zerodha",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466467/commodity-markets-to-remain-closed-for-the-evening-session-on-january-1-2027",
+   "addedAt": "2026-12-28T08:11:22Z"
+  },
+  {
    "id": "2026-12-24-industry-cdsl-ecas-bank-deposits",
    "d": "2026-12-24",
    "who": "Industry",

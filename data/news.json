@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-25T09:12:13Z",
+ "updatedAt": "2026-12-28T08:11:22Z",
  "items": [
+  {
+   "id": "2026-12-28-industry-commodity-evening-session-1-january",
+   "d": "2026-12-28",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "Commodity markets to skip the evening session on 1 January 2027",
+   "body": "Commodity trading will run only in the morning session on Friday, 1 January 2027, with the evening session from 5 pm closed for New Year's Day. Zerodha says it will square off all intraday commodity positions at 4:50 pm that day.",
+   "srcName": "Zerodha",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466467/commodity-markets-to-remain-closed-for-the-evening-session-on-january-1-2027",
+   "addedAt": "2026-12-28T08:11:22Z"
+  },
   {
    "id": "2026-12-24-industry-cdsl-ecas-bank-deposits",
    "d": "2026-12-24",
@@ -429,17 +440,6 @@
    "srcName": "Outlook Money",
    "srcUrl": "https://www.outlookmoney.com/invest/sebi-introduces-real-time-margin-waiver-for-cash-segment-trades",
    "addedAt": "2026-10-28T14:16:36Z"
-  },
-  {
-   "id": "2026-10-23-groww-opens-stock-trading-all",
-   "d": "2026-10-23",
-   "who": "Groww",
-   "tag": "New product",
-   "title": "Groww opens US stock trading to all users",
-   "body": "After a three-week pilot, every Groww user can buy over 10,000 US stocks and ETFs, including fractional shares. Brokerage is 0.1% of trade value; currency-conversion and bank fees are extra.",
-   "srcName": "Whalesbook",
-   "srcUrl": "https://www.whalesbook.com/news/English/brokerage-reports/Groww-Opens-US-Stock-Trading-To-All-Users/6adb88ed79a16deaeafc2598",
-   "addedAt": "2026-10-26T12:00:00Z"
   }
  ]
 }
