@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-29-industry-fo-meesho-ola-electric-tata-motors",
+   "d": "2026-12-29",
+   "who": "Industry",
+   "tag": "New product",
+   "title": "Futures and options on Meesho, Ola Electric and five more stocks start 27 January",
+   "body": "New contracts will be available on Great Eastern Shipping, Himadri Speciality Chemical, Meesho, Ola Electric, Tata Motors (TMCV), Thermax and Welspun Corp from 27 January 2027. This is a separate batch from the seven stocks that enter F&O on 30 December.",
+   "srcName": "Zerodha Bulletin",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466648/introduction-of-fo-contracts-on-7-individual-securities",
+   "addedAt": "2026-12-29T04:11:19Z"
+  },
+  {
    "id": "2026-12-28-industry-commodity-evening-session-1-january",
    "d": "2026-12-28",
    "who": "Industry",
