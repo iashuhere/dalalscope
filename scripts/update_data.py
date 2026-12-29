@@ -128,6 +128,11 @@ def valid_rule(r):
     if not isinstance(r, dict) or r.get('t') not in ('z', 'f', 'l', 'p', 'lot'):
         return False
     a, p = r.get('a'), r.get('p')
+    num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+    if 'min' in r and not (r['t'] == 'p' and num(r['min']) and 0 <= r['min'] <= 500):
+        return False
+    if r['t'] == 'lot' and 'p' in r and not (num(p) and 0 <= p <= 0.025):
+        return False
     if r['t'] in ('f', 'lot'):
         return isinstance(a, (int, float)) and 0 <= a <= 500
     if r['t'] == 'p':
@@ -153,10 +158,25 @@ def describe(r):
     if t == 'l':
         return '₹%g or %s (whichever is lower)%s' % (r['a'], pct(r['p']), ', min ₹5' if r.get('mn') else '')
     if t == 'p':
-        return '%s of trade value' % pct(r['p'])
+        return '%s of trade value%s' % (pct(r['p']), ', min ₹%g' % r['min'] if r.get('min') else '')
     if t == 'lot':
-        return '₹%g per lot' % r['a']
+        return '₹%g per lot%s' % (r['a'], ' or %s of premium, whichever is higher' % pct(r['p']) if r.get('p') else '')
     return '?'
+
+
+EXTRA_K = ('open', 'callTrade', 'sqoff', 'pledge', 'mtf', 'dpc')
+
+
+def valid_extra(x):
+    if x is None:
+        return True
+    if not isinstance(x, dict) or set(x) - set(EXTRA_K) - {'src', 'checked'}:
+        return False
+    if not all(x.get(k) is None or (isinstance(x[k], str) and 0 < len(x[k]) <= 200) for k in EXTRA_K):
+        return False
+    if x.get('src') and not re.fullmatch(r'https://[^\s"\'<>]+', x['src']):
+        return False
+    return not x.get('checked') or bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', x['checked']))
 
 
 def log_changes(lines):
@@ -190,6 +210,12 @@ def cmd_brokers(path):
         unl = b.get('unl', [])
         if not (isinstance(unl, list) and all(s in SEGS and b['r'].get(s) is None for s in unl)):
             die('%s unl must list only segments whose rule is null' % b['id'])
+        if 'extra' not in b and 'extra' in o:
+            b['extra'] = o['extra']  # other charges are kept unless the new list sets them
+        if not valid_extra(b.get('extra')):
+            die('%s extra must hold short text for %s, an https src and a YYYY-MM-DD checked date' % (b['id'], ', '.join(EXTRA_K)))
+        if b.get('extra') != o.get('extra'):
+            changes.append('%s other charges updated' % b['name'])
         for k in ('dp', 'amc', 'notes', 'links', 'unl'):
             if b.get(k) != o.get(k):
                 if k == 'dp':
@@ -245,6 +271,8 @@ def cmd_validate(_):
                 die('%s %s has an invalid rule' % (b['id'], s))
         if not all(s in SEGS and b['r'].get(s) is None for s in b.get('unl', [])):
             die('%s unl lists a segment that has a rule' % b['id'])
+        if not valid_extra(b.get('extra')):
+            die('%s extra is malformed' % b['id'])
         if not (b.get('dp') is None or (isinstance(b['dp'], (int, float)) and 0 <= b['dp'] <= 100)):
             die('%s dp out of range' % b['id'])
         for l in b['links']:

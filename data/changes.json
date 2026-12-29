@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "at": "2026-12-29T19:27:03Z",
+   "changes": [
+    "Added 2 broker plans: HDFC Securities and Patel Wealth",
+    "Added other charges for every plan: account opening, call & trade, auto square-off, pledge, MTF interest and late-payment interest"
+   ]
+  },
+  {
    "at": "2026-11-13T05:12:04Z",
    "changes": [
     "Sahi commodity futures: ₹10 or 0.05% (whichever is lower) → ₹10 per order"

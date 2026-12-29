@@ -15,8 +15,8 @@ var DSHome = (function () {
       case 'z': return '₹0';
       case 'f': return '₹' + r.a + ' an order';
       case 'l': return (r.p >= 0.025 ? '₹' + r.a + ' an order' : '₹' + r.a + ' or ' + pct(r.p)) + (r.mn ? ', min ₹5' : '');
-      case 'p': return pct(r.p) + ' of value';
-      case 'lot': return '₹' + r.a + ' a lot';
+      case 'p': return pct(r.p) + ' of value' + (r.min ? ', min ₹' + r.min : '');
+      case 'lot': return '₹' + r.a + ' a lot' + (r.p ? ' or ' + pct(r.p) + ' if higher' : '');
     }
     return '';
   }

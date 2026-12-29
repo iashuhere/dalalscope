@@ -120,13 +120,13 @@ function legCharge(rule, seg, v){
     case 'z': return 0;
     case 'f': return Math.min(rule.a, cap);
     case 'l': b = Math.min(rule.a, rule.p * v); if (rule.mn && b < 5) b = Math.min(5, 0.025 * v); return Math.min(b, cap);
-    case 'p': return Math.min(rule.p * v, cap);
+    case 'p': b = rule.p * v; if (rule.min && b < rule.min) b = rule.min; return Math.min(b, cap);
   }
   return 0;
 }
 function sideBrokerage(rule, seg, v, orders, lots){
   if (!(v > 0)) return 0;
-  if (rule.t === 'lot') return rule.a * lots;
+  if (rule.t === 'lot') return Math.max(rule.a * lots, rule.p ? rule.p * v : 0);
   return orders * legCharge(rule, seg, v / orders);
 }
 function compute(broker, seg, buy, sell, orders, lots){
@@ -183,8 +183,18 @@ function validRule(r){
   if (!r || typeof r !== 'object' || !RULE_T[r.t]) return false;
   if ((r.t === 'f' || r.t === 'lot') && !(r.a >= 0 && r.a <= 500)) return false;
   if (r.t === 'p' && !(r.p >= 0 && r.p <= 0.025)) return false;
+  if (r.min !== undefined && !(r.t === 'p' && r.min >= 0 && r.min <= 500)) return false;
+  if (r.t === 'lot' && r.p !== undefined && !(r.p >= 0 && r.p <= 0.025)) return false;
   if (r.t === 'l' && !(r.a >= 0 && r.a <= 500 && r.p >= 0 && r.p <= 0.025)) return false;
   return true;
+}
+/* charges beyond brokerage (account opening, call & trade, auto square-off, pledge, MTF and late-payment interest): short text, null when the broker's page does not list it */
+var EXTRA_K = ['open', 'callTrade', 'sqoff', 'pledge', 'mtf', 'dpc'];
+function cleanExtra(x){
+  if (!x || typeof x !== 'object') return null;
+  var o = { src: okUrl(x.src) ? x.src : '', checked: /^\d{4}-\d{2}-\d{2}$/.test(x.checked || '') ? x.checked : '' };
+  EXTRA_K.forEach(function(k){ o[k] = typeof x[k] === 'string' && x[k] && x[k].length <= 200 ? x[k] : null; });
+  return o;
 }
 function cleanBrokers(list){
   if (!Array.isArray(list) || list.length < 5 || list.length > 40) return null;
@@ -198,7 +208,7 @@ function cleanBrokers(list){
       amc: b.amc == null ? '—' : String(b.amc), dp: typeof b.dp === 'number' && b.dp >= 0 ? b.dp : null, news: typeof b.news === 'string' ? b.news : b.name, r:r,
       notes: Array.isArray(b.notes) ? b.notes.filter(function(n){ return typeof n === 'string'; }).slice(0, 6) : [],
       links: Array.isArray(b.links) ? b.links.filter(function(l){ return Array.isArray(l) && typeof l[0] === 'string' && okUrl(l[1]); }).slice(0, 4) : [],
-      unl: Array.isArray(b.unl) ? b.unl.filter(function(s){ return SEGS.indexOf(s) >= 0 && r[s] === null; }) : [] });
+      unl: Array.isArray(b.unl) ? b.unl.filter(function(s){ return SEGS.indexOf(s) >= 0 && r[s] === null; }) : [], extra: cleanExtra(b.extra) });
   }
   return out;
 }
@@ -216,5 +226,5 @@ function cleanNews(arr){
 if (SEED.brokers) { var _sb = cleanBrokers(SEED.brokers); if (_sb) { BROKERS.length = 0; Array.prototype.push.apply(BROKERS, _sb); } }
 if (SEED.news) { var _sn = cleanNews(SEED.news); if (_sn.length) NEWS = _sn; }
 
-if (typeof module !== 'undefined') module.exports = { BROKERS:BROKERS, compute:compute, rankFor:rankFor, parseStocks:parseStocks, searchStocks:searchStocks, STOCK_DATA:STOCK_DATA, cleanBrokers:cleanBrokers, cleanNews:cleanNews, NEWS:NEWS, STAT:STAT, SEGS:SEGS, SEG_LABEL:SEG_LABEL, SEG_SHORT:SEG_SHORT, REF:REF, BIG:BIG };
+if (typeof module !== 'undefined') module.exports = { BROKERS:BROKERS, compute:compute, rankFor:rankFor, parseStocks:parseStocks, searchStocks:searchStocks, STOCK_DATA:STOCK_DATA, cleanBrokers:cleanBrokers, EXTRA_K:EXTRA_K, cleanNews:cleanNews, NEWS:NEWS, STAT:STAT, SEGS:SEGS, SEG_LABEL:SEG_LABEL, SEG_SHORT:SEG_SHORT, REF:REF, BIG:BIG };
 

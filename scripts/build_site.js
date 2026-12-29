@@ -64,7 +64,7 @@ const PH_CFG = CONFIG.productHunt || {};
 const PH_URL = /^https:\/\/www\.producthunt\.com\/[^\s"'<>]+$/.test(PH_CFG.url || '') && (process.env.PH_PREVIEW === '1' || !PH_CFG.from || Date.now() >= Date.parse(PH_CFG.from)) ? PH_CFG.url : '';
 const PH_BADGE = PH_URL ? `<a class="hm-ph" href="${esc(PH_URL)}" target="_blank" rel="noopener"><span class="hm-ph-i" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 2.2l4.2 7H1.8z"/></svg></span><span>We’re on <b>Product Hunt</b></span><span class="hm-ph-go" aria-hidden="true">→</span></a>` : '';
 function siteLinks(root) {
-  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}switch/">Switch savings calculator</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`, `<li><a href="${root}privacy/">Privacy</a></li>`].concat(CONSENT ? ['<li><button type="button" class="foot-btn" data-ck-open>Cookie settings</button></li>'] : [])
+  return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}switch/">Switch savings calculator</a></li>`, `<li><a href="${root}hidden-charges/">Hidden broker charges</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`, `<li><a href="${root}privacy/">Privacy</a></li>`].concat(CONSENT ? ['<li><button type="button" class="foot-btn" data-ck-open>Cookie settings</button></li>'] : [])
     .concat(REPORT_URL ? [`<li><a href="${esc(REPORT_URL)}"${REPORT_ATTRS}>Report a wrong rate</a></li>`] : [])
     .concat(CONFIG.contactEmail ? [`<li><a href="mailto:${esc(CONFIG.contactEmail)}">Contact</a></li>`] : [])
     .concat(PH_URL ? [`<li><a href="${esc(PH_URL)}" target="_blank" rel="noopener">DalalScope on Product Hunt</a></li>`] : []).join('');
@@ -86,12 +86,12 @@ function ruleText(r) {
     case 'z': return '₹0';
     case 'f': return '₹' + r.a + ' per order';
     case 'l': return (r.p >= 0.025 ? '₹' + r.a + ' per order' : '₹' + r.a + ' or ' + pct(r.p) + ' (whichever is lower)') + (r.mn ? ' (min ₹5)' : '');
-    case 'p': return pct(r.p) + ' of trade value';
-    case 'lot': return '₹' + r.a + ' per lot';
+    case 'p': return pct(r.p) + ' of trade value' + (r.min ? ' (min ₹' + r.min + ')' : '');
+    case 'lot': return '₹' + r.a + ' per lot' + (r.p ? ' or ' + pct(r.p) + ' of premium (whichever is higher)' : '');
   }
   return '—';
 }
-const shortRule = (r) => ruleText(r).replace(' per order', '').replace(' of trade value', '').replace(' (whichever is lower)', '');
+const shortRule = (r) => ruleText(r).replace(' per order', '').replace(' of trade value', '').replace(' (whichever is lower)', '').replace(' of premium (whichever is higher)', ' of premium, if higher');
 const joinNames = (a) => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const slugify = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const fullName = (b) => b.name + (b.plan && b.plan !== 'Standard' ? ' ' + b.plan : '');
@@ -262,7 +262,7 @@ const ORG_LD = { '@context': 'https://schema.org', '@type': 'Organization', '@id
    copy (CONTENT_REVISED), the last logged rate change that touches it, and for broker pages the newest
    news item about that broker. The daily check does not count, and one broker's rate change does not
    re-date another broker's page. Bump CONTENT_REVISED when the page copy itself is rewritten. */
-const CONTENT_REVISED = '2026-11-23';
+const CONTENT_REVISED = '2026-12-30';
 const latestDate = (...ds) => ds.filter(Boolean).map((d) => String(d).slice(0, 10)).sort().pop();
 const SEG_IN_CHANGE = [[/commodity futures/i, 'mfut'], [/commodity options/i, 'mopt'], [/currency futures/i, 'cfut'], [/currency options/i, 'copt'], [/delivery|\bDP\b/, 'del'], [/intraday/i, 'intra']];
 const changeSegs = (c) => {
@@ -337,6 +337,81 @@ function buildHome(preview) {
   return head({ title, desc, canonical: SITE_URL, root, jsonld, preview }) + body + THEME_JS + '\n' + seedTag + '\n' + appTag + '\n</body>\n</html>\n';
 }
 
+/* ---------- other charges: the fees outside brokerage (data: each plan's "extra") ---------- */
+const EXTRA_ROWS = [
+  ['open', 'Account opening', 'The one-time fee to open the trading and demat account.'],
+  ['callTrade', 'Call & trade', 'Placing, changing or cancelling an order by phone through a dealer instead of the app.'],
+  ['sqoff', 'Auto square-off', 'What the broker charges when it closes an intraday or margin position you left open past its cut-off time.'],
+  ['pledge', 'Pledge', 'Pledging shares you own as margin for F&O, or for margin trading (MTF). Unpledging often costs the same.'],
+  ['mtf', 'MTF interest', 'Interest on the money the broker lends you to buy shares under its margin trading facility.'],
+  ['dpc', 'Late payment interest', 'Interest when your trading account goes into debit, for example after a margin shortfall or unpaid charges.'],
+];
+const EXTRA_LABEL = Object.fromEntries(EXTRA_ROWS.map(([k, l]) => [k, l]));
+/* a rupee amount per order ("Free" = 0), or a yearly interest rate, read from the stored text for comparisons */
+const exRupees = (t) => { if (!t) return null; if (/^(free|₹0\b|nil\b)/i.test(t)) return 0; const m = /₹\s?(\d[\d,]*(?:\.\d+)?)/.exec(t); return m ? +m[1].replace(/,/g, '') : null; };
+const exYearly = (t) => {
+  if (!t) return null;
+  let m = /(\d+(?:\.\d+)?)%(?: to \d+(?:\.\d+)?%)? a year/.exec(t); if (m) return Math.round(+m[1]);
+  m = /₹\s?(\d+(?:\.\d+)?) a day for every ₹\s?([\d,]+)/.exec(t); if (m) return Math.round(m[1] / m[2].replace(/,/g, '') * 36500);
+  m = /(\d*\.?\d+)% a day/.exec(t); if (m) return Math.round(m[1] * 365);
+  m = /(\d+(?:\.\d+)?)% a month/.exec(t); if (m) return Math.round(m[1] * 12);
+  return null;
+};
+const EXTRA_NUM = { callTrade: exRupees, sqoff: exRupees, mtf: exYearly, dpc: exYearly };
+const exFmt = (k, v) => (k === 'mtf' || k === 'dpc' ? `${v}% a year` : `₹${v}`);
+const exFree = (t) => !!t && /^free\b/i.test(t) && !/not listed/i.test(t);
+/* per field: the plans that list it, and the spread of comparable figures */
+const EXTRA_STATS = Object.fromEntries(EXTRA_ROWS.map(([k]) => {
+  const listed = BROKERS.filter((b) => b.extra && b.extra[k]);
+  const f = EXTRA_NUM[k];
+  const vals = f ? listed.map((b) => f(b.extra[k])).filter((v) => v != null).sort((a, z) => a - z) : [];
+  return [k, { listed, vals, min: vals[0], max: vals[vals.length - 1], med: vals.length ? vals[Math.floor((vals.length - 1) / 2)] : null, free: listed.filter((b) => exFree(b.extra[k])).length }];
+}));
+function extraCompare(k, t) {
+  const st = EXTRA_STATS[k], n = st.listed.length;
+  if (!t) return '—';
+  if (k === 'open') return exFree(t) ? `Free, like ${st.free - 1} of the other ${n - 1} plans that list it` : `${st.free} of the ${n} plans that list it open accounts free`;
+  const f = EXTRA_NUM[k]; if (!f) return '—';
+  const v = f(t); if (v == null || st.vals.length < 3) return '—';
+  const same = (x) => st.vals.filter((y) => y === x).length;
+  const of = `of the ${st.vals.length} plans that list it`;
+  if (st.min === st.max) return `The same at every plan that lists it`;
+  if (v === st.min) return `${same(v) > 1 ? 'Joint lowest' : 'Lowest'} ${of}${k === 'mtf' ? ' (starting rate)' : ''}`;
+  if (v === st.max) return `${same(v) > 1 ? 'Joint highest' : 'Highest'} ${of}`;
+  if (v === st.med) return `The typical figure here (${exFmt(k, st.med)})`;
+  return `${v < st.med ? 'Below' : 'Above'} the typical ${exFmt(k, st.med)}`;
+}
+const HIDDEN_URL = 'hidden-charges/';
+const EXTRA_CHECKED = BROKERS.map((b) => (b.extra && b.extra.checked) || '').sort().pop() || '2026-12-29';
+const cmpCell = (t) => (t === '—' ? '<td class="nc">—</td>' : `<td>${esc(t)}</td>`);
+function otherChargesSection(g, root) {
+  const b = g.plans.find((x) => x.extra) || g.plans[0], x = b.extra, name = g.name;
+  const when = x && x.checked ? fmtISODate(x.checked) : RATES_DATE;
+  const all = ` <a href="${root}${HIDDEN_URL}">Compare these fees across all ${BROKERS.length} plans</a>.`;
+  if (!x || EXTRA_ROWS.every(([k]) => !x[k])) {
+    return `<section class="panel oc" aria-labelledby="oc-h">
+      <h2 id="oc-h">${esc(name)} charges outside brokerage</h2>
+      <p class="sub">${esc(name)}’s charges pages could not be opened when we checked on ${when}, so its account opening, call &amp; trade, square-off, pledge, MTF and late-payment charges are not shown here. Ask ${esc(name)} for them before you open an account.${all}</p>
+    </section>`;
+  }
+  const missing = EXTRA_ROWS.filter(([k]) => !x[k]).map(([, l]) => l.toLowerCase().replace('mtf', 'MTF'));
+  const rows = EXTRA_ROWS.map(([k, l, d]) => x[k]
+    ? `<tr><th scope="row"><abbr title="${esc(d)}">${esc(l)}</abbr></th><td>${esc(x[k])}</td>${cmpCell(extraCompare(k, x[k]))}</tr>`
+    : `<tr class="na"><th scope="row"><abbr title="${esc(d)}">${esc(l)}</abbr></th><td>Not listed on the charges page</td>${cmpCell('—')}</tr>`).join('\n          ');
+  const src = x.src ? ` Source: <a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(x.src.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>, checked ${when}.` : '';
+  return `<section class="panel oc" aria-labelledby="oc-h">
+      <h2 id="oc-h">${esc(name)} charges outside brokerage</h2>
+      <p class="sub">Brokerage is not the whole bill. These are the fees ${esc(name)} lists for things a brokerage calculator leaves out${g.plans.length > 1 ? `, for the ${esc(b.plan)} plan` : ''}; <a href="${root}${HIDDEN_URL}#hc-what">what each one is</a>.${missing.length ? ` ${esc(name)} does not list ${esc(listAnd(missing))} there, so ask before you assume ${missing.length > 1 ? 'they are' : 'it is'} free.` : ''}</p>
+      <div class="table-scroll"><table class="ex-t gt oc-t">
+        <thead><tr><th scope="col">Charge</th><th scope="col">${esc(name)}</th><th scope="col">How it compares</th></tr></thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table></div>
+      <p class="fine">GST at 18% is added where the broker says so. Rupee comparisons use the charge before GST; interest comparisons convert daily rates to a year.${src}${all}</p>
+    </section>`;
+}
+
 /* ---------- broker pages ---------- */
 function brokerPage(g) {
   const root = '../../';
@@ -398,6 +473,7 @@ function brokerPage(g) {
     ${fitSection(g, root, rest)}
     <p class="sw-cta"><a href="${root}switch/#b=${encodeURIComponent(g.plans[0].id)}&amp;del=4x50000&amp;intra=10x100000&amp;opt=20x10000x1">With ${esc(g.name)}? See how much you’d save by switching →</a></p>
       ${planBlocks}
+    ${otherChargesSection(g, root)}
     ${stockExample(g, groups.indexOf(g))}
     ${brokerHistory(g, root)}
     <section class="panel" aria-labelledby="cmp-h">
@@ -756,8 +832,8 @@ const clip = (s, n) => s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1))
 const ruleProse = (r) => !r ? null : r.t === 'z' ? 'nothing'
   : r.t === 'f' || (r.t === 'l' && r.p >= 0.025) ? `a flat ₹${r.a} an order`
   : r.t === 'l' ? `₹${r.a} or ${pct(r.p)} (whichever is lower${r.mn ? ', minimum ₹5' : ''})`
-  : r.t === 'p' ? `${pct(r.p)} of the trade value`
-  : `₹${r.a} per lot`;
+  : r.t === 'p' ? `${pct(r.p)} of the trade value${r.min ? ` (minimum ₹${r.min} an order)` : ''}`
+  : `₹${r.a} per lot${r.p ? ` (or ${pct(r.p)} of the premium if higher)` : ''}`;
 const EQ = ['del', 'intra', 'fut', 'opt'], DERIV = ['cfut', 'copt', 'mfut', 'mopt'];
 const offers = (b, s) => !!b.r[s];
 const unpub = (b, s) => !b.r[s] && (b.unl || []).includes(s);
@@ -807,11 +883,11 @@ function brokerFacts(g, root) {
   const d = b.r.del;
   if (d) {
     if (d.t === 'z') add(zeroDel <= 6 ? 6 : 4, b.dp == null ? `Delivery is free, and ${name} does not publish a DP charge on the plan page, so the delivery totals here leave that fee out.` : `Delivery is free, so the only charge ${name} sets on a delivery trade is the ${inr(b.dp)} DP fee when you sell.`);
-    else if (d.t === 'p') { const c = E.compute(b, 'del', 500000, 500000, 1, 1); add(9, `Delivery brokerage is ${pct(d.p)} with no upper limit, so a ₹5 lakh buy and sell pays ${inr0(c.brok)} in brokerage alone, where ${zeroDel} plans here charge nothing.`); }
+    else if (d.t === 'p') { const c = E.compute(b, 'del', 500000, 500000, 1, 1); add(9, `Delivery brokerage is ${pct(d.p)}${d.min ? ` with a ₹${d.min} minimum per order and` : ' with'} no upper limit, so a ₹5 lakh buy and sell pays ${inr0(c.brok)} in brokerage alone, where ${zeroDel} plans here charge nothing.`); }
     else if (d.t === 'f' || d.p >= 0.025) add(7, `Even a ₹5,000 delivery buy pays ₹${d.a} in brokerage, ${+(d.a / 5000 * 100).toFixed(1)}% of the order, so small regular buys cost more here than at the ${zeroDel} plans with free delivery.`);
     else add(5, `Delivery brokerage stops rising at ₹${d.a} once an order passes ${amt(Math.round(d.a / d.p))}${d.mn ? ', and even a tiny order pays at least ₹5' : ''}.`);
   }
-  if (b.r.opt && b.r.opt.t === 'lot') { const c = E.compute(b, 'opt', 100000, 100000, 1, 10); add(9, `Options brokerage is ₹${b.r.opt.a} per lot, not per order. A 10-lot order costs ${inr0(c.brok / 2)} each way, where most discount brokers charge ₹20.`); }
+  if (b.r.opt && b.r.opt.t === 'lot') { const c = E.compute(b, 'opt', 100000, 100000, 1, 10); add(9, `Options brokerage is ₹${b.r.opt.a} per lot${b.r.opt.p ? ` (or ${pct(b.r.opt.p)} of the premium, if that is more)` : ''}, not per order. A 10-lot order costs ${inr0(c.brok / 2)} each way, where most discount brokers charge ₹20.`); }
   const lowCap = ['intra', 'fut', 'opt'].filter((s) => b.r[s] && (b.r[s].t === 'f' || b.r[s].t === 'l') && b.r[s].a < 20);
   if (lowCap.length >= 2) { const caps = Array.from(new Set(lowCap.map((s) => b.r[s].a))); add(7, `${cap(listAnd(lowCap.map((s) => SEG_WORD[s])))} orders top out at ${caps.length === 1 ? '₹' + caps[0] : '₹' + Math.min(...caps) + ' to ₹' + Math.max(...caps)}, below the ₹20 that most discount brokers charge.`); }
   const dps = BROKERS.filter((x) => x.dp != null).map((x) => x.dp).sort((p, q) => p - q);
@@ -989,7 +1065,7 @@ function histLeg(r, s, v) {
   const cap = s === 'del' || s === 'intra' ? 0.025 * v : Infinity;
   if (r.t === 'z') return 0;
   if (r.t === 'f') return Math.min(r.a, cap);
-  if (r.t === 'lot') return r.a;
+  if (r.t === 'lot') return Math.max(r.a, r.p ? r.p * v : 0);
   let b = r.t === 'p' ? r.p * v : Math.min(r.a, r.p * v);
   const mn = r.min != null ? r.min : r.mn ? 5 : 0;
   if (b < mn) b = Math.min(mn, 0.025 * v);
@@ -1766,6 +1842,77 @@ function cryptoPage() {
     crumbs: [['Crypto exchange fees', null]], jsonld: [articleLD('Crypto Exchange Fees in India Compared', url, '2026-11-16', latestDate('2026-11-17', istDate(CRYPTO.checkedAt))), rankLD, crumbsLD([['Crypto exchange fees', url]]), faqLD(qa)] });
 }
 
+/* ---------- hidden charges: every plan's fees outside brokerage on one page ---------- */
+function hiddenChargesPage() {
+  const root = '../', url = SITE_URL + HIDDEN_URL, S = EXTRA_STATS;
+  const gOf = (b) => groups.find((g) => g.plans.includes(b));
+  const rng = (k, lo) => { lo = lo == null ? S[k].min : lo; return k === 'mtf' || k === 'dpc' ? `${lo}% to ${S[k].max}% a year` : `₹${lo} to ₹${S[k].max}`; };
+  const paidMin = (k) => S[k].vals.find((v) => v > 0);
+  const isAre = (a) => (a.length > 1 ? 'are' : 'is');
+  const at = (k, v) => S[k].listed.filter((b) => EXTRA_NUM[k](b.extra[k]) === v).map(fullName);
+  const free = (k) => S[k].listed.filter((b) => exFree(b.extra[k])).map(fullName);
+  const lead = `A brokerage calculator stops at the order. These fees don’t. Across the ${BROKERS.length} plans we track, call & trade costs ${rng('callTrade')} an order where it is listed, an auto square-off ${rng('sqoff')}, and margin trading (MTF) interest starts anywhere from ${S.mtf.min}% to ${S.mtf.max}% a year.`;
+  const tiles = EXTRA_ROWS.map(([k, l]) => {
+    const st = S[k], n = st.listed.length;
+    const v = k === 'open' ? `Free at ${st.free} of ${n}` : k === 'pledge' ? `${n} of ${BROKERS.length} list a fee` : rng(k);
+    const sub = k === 'open' || k === 'pledge' ? `${BROKERS.length - n} plans do not list it` : `Typical ${exFmt(k, st.med)}${k === 'mtf' ? ' (starting rate)' : ''} · listed by ${n} of ${BROKERS.length}`;
+    return `<div><dt>${esc(l)}</dt><dd><b>${esc(v)}</b><small>${esc(sub)}</small></dd></div>`;
+  }).join('');
+  const list = BROKERS.slice().sort((a, z) => fullName(a).localeCompare(fullName(z)));
+  const rows = list.map((b) => {
+    const x = b.extra || {}, g = gOf(b);
+    const none = EXTRA_ROWS.every(([k]) => !x[k]);
+    const cells = none ? `<td class="na" colspan="${EXTRA_ROWS.length}">The charges page could not be opened when we checked</td>` : EXTRA_ROWS.map(([k]) => x[k] ? `<td>${esc(x[k])}</td>` : `<td class="na">Not listed</td>`).join('');
+    return `<tr><th scope="row"><a href="${root}brokers/${g.slug}/">${esc(g.name)}</a>${g.plans.length > 1 || b.plan !== 'Standard' ? `<small>${esc(b.plan)}</small>` : ''}${x.src ? `<small><a href="${esc(x.src)}" target="_blank" rel="noopener">source</a></small>` : ''}</th>${cells}</tr>`;
+  }).join('\n          ');
+  const tips = [
+    ['open', 'Most plans here open accounts free. Where there is a fee, it is usually taken once, from your first pay-in.'],
+    ['callTrade', 'Use the app or website. Keep the dealer line for when the app is down; at ₹50 an order, a few calls cost more than a month of flat-fee brokerage.'],
+    ['sqoff', 'Close intraday and margin positions yourself before the broker’s cut-off time. The square-off fee is charged on top of the normal brokerage for the closing order.'],
+    ['pledge', 'Most brokers charge per stock (ISIN) per request, so pledging ten small holdings costs ten fees. Some charge again to unpledge.'],
+    ['mtf', 'MTF interest runs every day the position stays open, so a long hold can cost more than all your brokerage. Many brokers use slabs: the rate shown is the starting one, and it often rises with the amount you borrow.'],
+    ['dpc', 'Keep enough cash in the account for charges and margin calls. A debit of a few days costs little, but at 15% to 24% a year it adds up if left.'],
+  ].map(([k, t]) => `<li><b>${esc(EXTRA_LABEL[k])}.</b> ${esc(EXTRA_ROWS.find((r) => r[0] === k)[2])} ${esc(t)}</li>`).join('');
+  const qa = [
+    ['Which brokers charge nothing for call and trade?', `${free('callTrade').length ? listAnd(free('callTrade')) + ' list call & trade as free.' : 'None of the plans here list call & trade as free.'} Where it is charged, it runs from ${rng('callTrade', paidMin('callTrade'))} an order, and ${exFmt('callTrade', S.callTrade.med)} is typical. ${BROKERS.length - S.callTrade.listed.length} of the ${BROKERS.length} plans do not list it on their charges page.`],
+    ['What does an auto square-off cost?', `From ${rng('sqoff')} an order at the ${S.sqoff.listed.length} plans that list it, usually plus GST. The lowest ${isAre(at('sqoff', S.sqoff.min))} ${listAnd(at('sqoff', S.sqoff.min))}; the highest ${isAre(at('sqoff', S.sqoff.max))} ${listAnd(at('sqoff', S.sqoff.max))}. You avoid it by closing the position yourself before the broker’s cut-off.`],
+    ['Which broker has the lowest MTF interest rate?', `By starting rate, ${listAnd(at('mtf', S.mtf.min))} at about ${S.mtf.min}% a year, against ${S.mtf.med}% for a typical plan here. Many brokers charge more as the amount you borrow grows, so check the slab for your amount before you compare.`],
+    ['Are these all the charges I pay?', `No. Brokerage, GST, STT, exchange and SEBI fees, stamp duty and the DP charge on every sale are in our calculator and on each broker’s page. This page covers the broker fees outside that: account opening, call & trade, auto square-off, pledge, MTF interest and late-payment interest.`],
+  ];
+  const body = `    <header class="bp-head">
+      <h1>Hidden broker charges in India</h1>
+      <p class="lead">${esc(lead)}</p>
+      ${byline(root, `Each figure is from the broker’s own charges page, checked ${fmtISODate(EXTRA_CHECKED)}`)}
+      <a class="cta" href="${root}#calculator">Work out brokerage and taxes in the calculator</a>
+    </header>
+    <section class="panel" aria-labelledby="hc-sum">
+      <h2 id="hc-sum">The six fees at a glance</h2>
+      <dl class="facts hc-sum">${tiles}</dl>
+      <p class="fine">Rupee ranges are per order, before GST where the broker adds it. Interest rates are a year; daily rates are converted at 365 days.</p>
+    </section>
+    <section class="panel" aria-labelledby="hc-all">
+      <h2 id="hc-all">Every plan, fee by fee</h2>
+      <p class="sub">As each broker words it. “Not listed” means the charges page does not mention the fee, not that it is free.</p>
+      <div class="table-scroll"><table class="ex-t gt hc-t">
+        <thead><tr><th scope="col">Broker</th>${EXTRA_ROWS.map(([, l]) => `<th scope="col">${esc(l)}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table></div>
+    </section>
+    <section class="panel prose-s" aria-labelledby="hc-what">
+      <h2 id="hc-what">What each fee is, and how to avoid it</h2>
+      <ul class="notes">${tips}</ul>
+    </section>
+    ${faqBlock(qa)}
+    <section class="panel" aria-labelledby="hc-more">
+      <h2 id="hc-more">Compare the brokerage too</h2>
+      <ul class="cmp-links"><li><a href="${root}">Brokerage calculator</a></li>${CHEAP.map((c) => `<li><a href="${root}${cheapUrl(c)}">Cheapest for ${esc(c.tile)}</a></li>`).join('')}<li><a href="${root}compare/">Compare brokers</a></li><li><a href="${root}switch/">Switch savings calculator</a></li></ul>
+    </section>`;
+  return guidePage({ title: fitTitle(`Hidden Broker Charges in India Compared (${YEAR})`), desc: `Call & trade, auto square-off, pledge, MTF interest and late-payment charges at ${BROKERS.length} Indian broker plans, from each broker’s own charges page.`, canonical: url, root, body,
+    crumbs: [['Hidden broker charges', null]], jsonld: [articleLD('Hidden Broker Charges in India Compared', url, '2026-12-30', latestDate('2026-12-30', istDate(status.ratesUpdatedAt || status.ratesCheckedAt || new Date().toISOString()))), crumbsLD([['Hidden broker charges', url]]), faqLD(qa)] });
+}
+
 /* home page section linking into the guides */
 function guidesSection(root) {
   const tiles = CHEAP.map((c) => { const f = segFacts(c.segs[0]); return `<li><a class="g-tile panel" href="${root}${cheapUrl(c)}"><span class="g-k">Cheapest for ${esc(c.tile)}</span><b>${esc(namesOf(f.win, 2))}</b><span class="g-v">${inr(f.win[0].c.total)} on ${esc(SHORT_EX[f.s])}</span></a></li>`; }).join('');
@@ -1966,6 +2113,7 @@ w('cheapest-broker/index.html', cheapHub());
 CHEAP.forEach((c) => w(cheapUrl(c) + 'index.html', cheapPage(c)));
 w('compare/index.html', compareHub());
 w('crypto/index.html', cryptoPage());
+w(HIDDEN_URL + 'index.html', hiddenChargesPage());
 w('switch/index.html', switchPage());
 w('assets/switch.js', switchSrc);
 if (SEASON) w('assets/season.js', seasonSrc);
@@ -1985,7 +2133,7 @@ const allSegs = modSegs(E.SEGS);
 const urls = [[SITE_URL, latestDate(pricesISO, lastRates), 'daily', '1.0'], [SITE_URL + 'how-we-calculate/', lastRates, 'weekly', '0.6'], [SITE_URL + 'about/', latestDate('2026-11-14', lastRates), 'monthly', '0.4'], [SITE_URL + 'privacy/', '2026-12-21', 'monthly', '0.3'], [SITE_URL + 'report/', latestDate('2026-12-01', lastRates), 'weekly', '0.7']].concat(groups.map((g) => [SITE_URL + 'brokers/' + g.slug + '/', modBroker(g), 'weekly', '0.8']))
   .concat([[SITE_URL + 'cheapest-broker/', allSegs, 'weekly', '0.8']], CHEAP.map((c) => [SITE_URL + cheapUrl(c), modSegs(c.segs), 'weekly', '0.8']))
   .concat([[SITE_URL + 'compare/', allSegs, 'weekly', '0.7']], pairList.filter(indexedPair).map((p) => [SITE_URL + 'compare/' + p.slug + '/', modPair(p), 'weekly', '0.7']))
-  .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7'], [SITE_URL + 'switch/', latestDate('2026-12-21', lastRates), 'weekly', '0.8']]);
+  .concat([[SITE_URL + 'crypto/', latestDate('2026-11-17', istDate(CRYPTO.checkedAt)), 'weekly', '0.7'], [SITE_URL + 'switch/', latestDate('2026-12-21', lastRates), 'weekly', '0.8'], [SITE_URL + HIDDEN_URL, latestDate('2026-12-30', lastRates), 'weekly', '0.8']]);
 w('urls.txt', urls.map((u) => u[0]).join('\n') + '\n');
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d, f, p]) => `  <url><loc>${esc(u)}</loc><lastmod>${d}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 w('manifest.webmanifest', JSON.stringify({ name: 'DalalScope brokerage calculator', short_name: BRAND, start_url: './', scope: './', display: 'standalone', background_color: '#061020', theme_color: '#061020', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'assets/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 1));

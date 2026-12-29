@@ -1025,3 +1025,29 @@ html { scroll-padding-top: 76px; }
 :root[data-theme="light"] .hm-ph { border-color: rgb(204 60 46 / 0.55); background: rgb(255 97 84 / 0.07); }
 :root[data-theme="light"] .hm-ph-i { background: #E5483A; }
 :root[data-theme="light"] .hm-ph-go { color: #C23A2C; }
+
+/* other charges (broker pages) and the hidden-charges hub */
+.oc-t { min-width: 600px; }
+.oc-t th abbr { text-decoration: none; cursor: help; }
+.oc-t td:nth-child(3) { color: var(--dim); }
+.ex-t.gt tr.na td { font-style: italic; }
+.hc-sum { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.hc-sum dd b { display: block; font-family: var(--f-hud); font-size: 1.15rem; }
+.hc-sum dd small { display: block; color: var(--dim); font-size: 0.78rem; margin-top: 2px; }
+.ex-t.gt.hc-t { min-width: 1080px; font-size: 0.8rem; }
+.hc-t tbody th { position: sticky; left: 0; z-index: 1; background: var(--hull-solid); }
+.hc-t tbody th { font-size: 0.95rem; min-width: 9em; }
+.hc-t tbody th small a { color: var(--dim); }
+.hc-t td.na { color: var(--dim); font-style: italic; }
+@media (max-width: 600px) {
+  .oc-t { min-width: 0; }
+  .oc-t thead { display: none; }
+  .oc-t, .oc-t tbody, .oc-t tr, .oc-t th, .oc-t td { display: block; }
+  .oc-t tr { padding: 10px 0; border-bottom: 1px solid var(--edge); }
+  .oc-t tbody tr:last-child { border-bottom: 0; }
+  .oc-t th, .oc-t td { border: 0; padding: 2px 10px; }
+  .oc-t td:nth-child(3) { font-size: 0.8rem; }
+  .oc-t td.nc { display: none; }
+  .oc-t td:nth-child(3):not(.nc)::before { content: "\2192\00a0"; }
+}
+@media (max-width: 720px) { .ex-t.gt.hc-t { min-width: 900px; } .hc-t tbody th { min-width: 7.5em; } }

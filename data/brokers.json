@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-11-13T05:12:04Z",
+ "updatedAt": "2026-12-29T19:27:03Z",
  "checkedAt": "2026-12-29T10:11:41Z",
- "note": "Rule types: z=free, f=flat Rs a per order, l=lower of Rs a or p (fraction) of order value (mn=true adds Rs 5 minimum), p=p fraction of value, lot=Rs a per lot. Segments: del,intra,fut,opt,cfut,copt,mfut,mopt; null = not offered. unl = segments the broker offers but does not publish a rate for.",
+ "note": "Rule types: z=free, f=flat Rs a per order, l=lower of Rs a or p (fraction) of order value (mn=true adds Rs 5 minimum), p=p fraction of value (min=optional Rs minimum per order), lot=Rs a per lot (p=optional fraction of premium, whichever is higher). Segments: del,intra,fut,opt,cfut,copt,mfut,mopt; null = not offered. unl = segments the broker offers but does not publish a rate for. extra = charges outside brokerage as the broker words them (open, callTrade, sqoff, pledge, mtf, dpc; null = not listed), with src and checked date.",
  "list": [
   {
    "id": "zerodha",
@@ -62,7 +62,17 @@
      "zerodha.com/charges",
      "https://zerodha.com/charges"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "₹50 + GST per order",
+    "sqoff": "₹50 + GST per order",
+    "pledge": "₹30 + GST per pledge request, per ISIN",
+    "mtf": "0.04% a day (about 14.6% a year)",
+    "dpc": "0.05% a day (18% a year) on a debit balance",
+    "src": "https://zerodha.com/charges",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "groww",
@@ -114,7 +124,17 @@
      "groww.in/pricing",
      "https://groww.in/pricing"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": null,
+    "sqoff": "₹50 + GST per position",
+    "pledge": "₹20 + GST per ISIN, pledge or unpledge",
+    "mtf": "14.95% a year",
+    "dpc": "0.05% a day, GST included",
+    "src": "https://groww.in/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "angel",
@@ -172,7 +192,17 @@
      "angelone.in pricing",
      "https://www.angelone.in/exchange-transaction-charges"
     ]
-   ]
+   ],
+   "extra": {
+    "open": null,
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": null,
+    "mtf": "0.041% a day (0% on up to ₹1 lakh for the first 30 days)",
+    "dpc": "0.049% a day on a debit balance",
+    "src": "https://www.angelone.in/exchange-transaction-charges",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "upstox",
@@ -234,7 +264,17 @@
      "upstox.com/brokerage-charges",
      "https://upstox.com/brokerage-charges/"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": null,
+    "sqoff": "₹75 + GST per order",
+    "pledge": "₹20 + GST per scrip, pledge or unpledge",
+    "mtf": "₹20 a day for every ₹40,000 borrowed",
+    "dpc": "0.05% a day on a debit balance",
+    "src": "https://upstox.com/brokerage-charges/",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "dhan",
@@ -291,7 +331,17 @@
      "dhan.co/pricing",
      "https://dhan.co/pricing/"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free for individuals and HUFs",
+    "callTrade": "₹50 + GST per order",
+    "sqoff": "₹20 + GST per order",
+    "pledge": "₹15 + GST per ISIN, per pledge, unpledge or invocation",
+    "mtf": "12.49% a year up to ₹5 lakh, 13.49% from ₹5 lakh to ₹10 lakh",
+    "dpc": "0.0438% a day on a non-MTF debit balance",
+    "src": "https://dhan.co/pricing/",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "fyers",
@@ -355,7 +405,17 @@
      "fyers.in/charges-list",
      "https://fyers.in/charges-list.md"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "₹50 + GST per order",
+    "sqoff": "₹50 + GST per order",
+    "pledge": "₹5 + GST per margin pledge (unpledge free); ₹12 + GST per MTF pledge or unpledge",
+    "mtf": "16.49% a year up to ₹1 lakh, falling to 12.49% above ₹25 lakh",
+    "dpc": "0.041% a day on a ledger debit",
+    "src": "https://fyers.in/charges-list.md",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "5paisa",
@@ -417,7 +477,17 @@
      "5paisa FAQ",
      "https://forum.5paisa.com/portal/en/kb/articles/what-are-the-brokerage-charges-for-resident-individual-demat-accounts-at-5paisa"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "₹20 + GST per order",
+    "sqoff": "₹20 + GST per order",
+    "pledge": "₹20 + GST per ISIN, pledge, unpledge or invocation",
+    "mtf": "14.99% a year (0.041% a day) up to ₹1 crore",
+    "dpc": "0.045% a day on a negative cash balance",
+    "src": "https://www.5paisa.com/brokerage-charges",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "kotak",
@@ -473,7 +543,17 @@
      "kotakneo.com Trade Free",
      "https://www.kotakneo.com/pricing/trade-free-plan/"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": null,
+    "mtf": "14.99% a year (0.041% a day)",
+    "dpc": "0.049% a day on a debit balance",
+    "src": "https://www.kotakneo.com/pricing/trade-free-plan/",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "hdfcsky",
@@ -537,7 +617,90 @@
      "hdfcsky.com/pricing",
      "https://hdfcsky.com/pricing"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": null,
+    "mtf": "1% a month",
+    "dpc": null,
+    "src": "https://hdfcsky.com/pricing",
+    "checked": "2026-12-29"
+   }
+  },
+  {
+   "id": "hdfcsec",
+   "name": "HDFC Securities",
+   "plan": "Standard",
+   "src": "off",
+   "amc": "₹750/yr (free year one; ₹0 BSDA under ₹4L)",
+   "dp": 23.6,
+   "news": "HDFC Securities",
+   "r": {
+    "del": {
+     "t": "p",
+     "p": 0.005,
+     "min": 25
+    },
+    "intra": {
+     "t": "p",
+     "p": 0.0005,
+     "min": 25
+    },
+    "fut": {
+     "t": "p",
+     "p": 0.0005,
+     "min": 25
+    },
+    "opt": {
+     "t": "lot",
+     "a": 100,
+     "p": 0.01
+    },
+    "cfut": {
+     "t": "lot",
+     "a": 23
+    },
+    "copt": {
+     "t": "lot",
+     "a": 20
+    },
+    "mfut": {
+     "t": "p",
+     "p": 0.00025,
+     "min": 20
+    },
+    "mopt": {
+     "t": "lot",
+     "a": 100
+    }
+   },
+   "notes": [
+    "This is HDFC Securities’ standard rate card: 0.50% on delivery with a ₹25 minimum per order. It also sells yearly Value plans with lower rates; they are not modelled here.",
+    "Options cost ₹100 per lot or 1% of the premium, whichever is higher, on both the buy and the sell.",
+    "Intraday is 0.05% in margin stocks and 0.10% in other stocks; futures closed the same day pay 0.025%. Currency futures are ₹23 a contract carried forward, ₹12 a side when squared off the same day."
+   ],
+   "links": [
+    [
+     "hdfcsec.com brokerage",
+     "https://www.hdfcsec.com/article/brokeragecharges-3044"
+    ],
+    [
+     "HDFC Securities DP tariff",
+     "https://hdfcsec.com/hsl.docs/CIF-Tariff-202601301734253935034-202606291107556385202.pdf"
+    ]
+   ],
+   "extra": {
+    "open": "Free for the demat account (trading account fee not listed)",
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": "0.04% or ₹40 + GST, whichever is higher; ₹10 + GST for a margin pledge and ₹20 + GST for an MTF pledge to HDFC Securities",
+    "mtf": "About 0.05% a day (18% a year, up to 24% where applicable)",
+    "dpc": null,
+    "src": "https://www.hdfcsec.com/margin-trading-facility-mtf",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "icici-ms",
@@ -591,7 +754,17 @@
      "icicidirect.com/brokerage",
      "https://icicidirect.com/brokerage"
     ]
-   ]
+   ],
+   "extra": {
+    "open": null,
+    "callTrade": "₹50 per order placed through customer service",
+    "sqoff": "₹50 per order, capped at ₹100 a day",
+    "pledge": "₹25 + GST per MTF pledge instruction; ₹29 + GST per shares-as-margin pledge",
+    "mtf": "17.99% a year (0.049% a day)",
+    "dpc": null,
+    "src": "https://icicidirect.com/brokerage",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "icici-iv",
@@ -645,7 +818,17 @@
      "icicidirect.com/brokerage",
      "https://icicidirect.com/brokerage"
     ]
-   ]
+   ],
+   "extra": {
+    "open": null,
+    "callTrade": "₹50 per order placed through customer service",
+    "sqoff": "₹50 per order, capped at ₹100 a day",
+    "pledge": "₹25 + GST per MTF pledge instruction; ₹29 + GST per shares-as-margin pledge",
+    "mtf": "17.99% a year (0.049% a day)",
+    "dpc": null,
+    "src": "https://icicidirect.com/brokerage",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "motilal",
@@ -699,7 +882,17 @@
      "Motilal on charges",
      "https://motilaloswal.com/learning-centre/2023/6/what-are-the-charges-levied-on-stock-trading-at-motilal-oswal"
     ]
-   ]
+   ],
+   "extra": {
+    "open": null,
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": null,
+    "mtf": null,
+    "dpc": null,
+    "src": "",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "mstock",
@@ -747,7 +940,17 @@
      "mstock.com/pricing",
      "https://www.mstock.com/pricing"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "Free",
+    "sqoff": "₹100 + GST per order",
+    "pledge": "₹32 + GST per MTF pledge, at creation and at closure",
+    "mtf": "From 8.99% a year",
+    "dpc": "0.049% a day on a debit balance",
+    "src": "https://www.miraeassetmaps.in/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "shoonya",
@@ -808,7 +1011,17 @@
      "TradingQnA notice",
      "https://tradingqna.com/t/shoonya-no-more-free/175985"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "Free",
+    "sqoff": null,
+    "pledge": null,
+    "mtf": null,
+    "dpc": null,
+    "src": "https://shoonya.com/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "paytm",
@@ -856,7 +1069,17 @@
      "CompareShareBrokers",
      "https://comparesharebrokers.com/review/paytm-money"
     ]
-   ]
+   ],
+   "extra": {
+    "open": null,
+    "callTrade": "₹100 per order",
+    "sqoff": "₹50 + GST per order",
+    "pledge": "₹20 per pledge or unpledge, depository charges included",
+    "mtf": "7.99% a year up to ₹1 lakh, 11.99% from ₹1 lakh to ₹50 lakh",
+    "dpc": null,
+    "src": "https://www.paytmmoney.com/stocks/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "flattrade",
@@ -906,7 +1129,17 @@
      "Flattrade DP charges",
      "https://flattrade.in/support/knowledge-base/how-dp-charges-are-charged-in-flattrade/"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "₹200 + GST, taken from your first pay-in",
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": null,
+    "mtf": null,
+    "dpc": null,
+    "src": "https://flattrade.in/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "sahi",
@@ -970,7 +1203,17 @@
      "Sahi charges FAQ",
      "https://sahi.com/faq/pricing-and-brokerage/what-are-the-trading-investing-charges-for-sahi"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": null,
+    "sqoff": "Same as a normal order (₹10)",
+    "pledge": null,
+    "mtf": "11.88% a year up to ₹1 lakh, 12.99% up to ₹5 lakh, 14.49% above",
+    "dpc": "0.045% a day",
+    "src": "https://www.sahi.com/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "aliceblue",
@@ -1034,7 +1277,17 @@
      "aliceblueonline.com/pricing",
      "https://aliceblueonline.com/pricing/"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": null,
+    "mtf": null,
+    "dpc": null,
+    "src": "https://aliceblueonline.com/pricing/",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "samco",
@@ -1092,7 +1345,17 @@
      "Samco brokerage charges",
      "https://www.samco.in/help-support/article/what-are-the-brokerage-charges-at-samco/"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "₹50 + taxes per order",
+    "sqoff": "₹50 + taxes per order",
+    "pledge": null,
+    "mtf": null,
+    "dpc": null,
+    "src": "https://www.samco.in/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "sharekhan",
@@ -1146,7 +1409,17 @@
      "sharekhan.com/pricing",
      "https://sharekhan.com/pricing"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "Free (Dial-N-Trade)",
+    "sqoff": null,
+    "pledge": null,
+    "mtf": null,
+    "dpc": null,
+    "src": "https://www.sharekhan.com/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "iifl",
@@ -1200,7 +1473,17 @@
      "iiflcapital.com/brokerage-charges",
      "https://www.iiflcapital.com/brokerage-charges"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "₹50 extra per order placed through support (the rate table shows ₹0)",
+    "sqoff": "₹100 per order",
+    "pledge": "₹25 per ISIN, GST included",
+    "mtf": null,
+    "dpc": "18% a year",
+    "src": "https://www.iiflcapital.com/brokerage-charges",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "tradejini",
@@ -1260,7 +1543,17 @@
      "tradejini.com/pricing",
      "https://tradejini.com/pricing/"
     ]
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "₹50 + GST per order",
+    "sqoff": "₹50 + GST per order",
+    "pledge": "₹32 + GST per pledge or unpledge",
+    "mtf": null,
+    "dpc": null,
+    "src": "https://tradejini.com/pricing/",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "indmoney",
@@ -1316,7 +1609,17 @@
    "unl": [
     "cfut",
     "copt"
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": null,
+    "sqoff": null,
+    "pledge": "₹20 + GST per ISIN for MTF pledges; margin pledges free",
+    "mtf": "14.60% a year",
+    "dpc": null,
+    "src": "https://www.indmoney.com/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "prostocks",
@@ -1363,7 +1666,17 @@
     "copt",
     "mfut",
     "mopt"
-   ]
+   ],
+   "extra": {
+    "open": null,
+    "callTrade": "₹10 per order on intraday and F&O, ₹25 on delivery",
+    "sqoff": null,
+    "pledge": null,
+    "mtf": null,
+    "dpc": null,
+    "src": "https://www.prostocks.com/pricing",
+    "checked": "2026-12-29"
+   }
   },
   {
    "id": "bajaj",
@@ -1411,7 +1724,75 @@
     "copt",
     "mfut",
     "mopt"
-   ]
+   ],
+   "extra": {
+    "open": "Free",
+    "callTrade": "₹20 + GST per order",
+    "sqoff": "₹20 + GST per order",
+    "pledge": "₹40 per pledge or unpledge; ₹20 margin pledge; ₹25 MTF pledge",
+    "mtf": "11.99% to 14.99% a year, depending on the pack",
+    "dpc": "24% a year on the Freedom Pack",
+    "src": "https://www.bajajbroking.in/pricing",
+    "checked": "2026-12-29"
+   }
+  },
+  {
+   "id": "patelwealth",
+   "name": "Patel Wealth",
+   "plan": "Standard",
+   "src": "off",
+   "amc": "₹0 BSDA under ₹4L; else ₹1,150 + GST once (lifetime)",
+   "dp": 21.24,
+   "news": "Patel Wealth",
+   "r": {
+    "del": {
+     "t": "p",
+     "p": 0.003
+    },
+    "intra": {
+     "t": "p",
+     "p": 0.0003
+    },
+    "fut": {
+     "t": "p",
+     "p": 0.0003
+    },
+    "opt": {
+     "t": "f",
+     "a": 25
+    },
+    "cfut": null,
+    "copt": null,
+    "mfut": null,
+    "mopt": null
+   },
+   "notes": [
+    "Percentage brokerage with no cap: 0.30% on delivery and 0.03% on intraday and futures, so a ₹1 lakh delivery buy pays ₹300.",
+    "The DP charge on a sale is listed as ₹18 per scrip plus ₹3.24 GST, so ₹21.24 is used here.",
+    "Patel Wealth says it offers commodity and currency trading, but its pricing sheet lists only stock and F&O rates."
+   ],
+   "links": [
+    [
+     "patelwealth.com pricing (PDF)",
+     "https://www.patelwealth.com/wp-content/uploads/2025/06/Pricing.pdf"
+    ]
+   ],
+   "unl": [
+    "cfut",
+    "copt",
+    "mfut",
+    "mopt"
+   ],
+   "extra": {
+    "open": null,
+    "callTrade": "₹50 per order placed through a dealer",
+    "sqoff": "₹50 per order (auto square-off is charged as call & trade)",
+    "pledge": "₹40 + GST per pledge request, per ISIN",
+    "mtf": null,
+    "dpc": "18% a year (0.05% a day) on a debit balance",
+    "src": "https://www.patelwealth.com/wp-content/uploads/2025/06/Pricing.pdf",
+    "checked": "2026-12-29"
+   }
   }
  ]
 }
