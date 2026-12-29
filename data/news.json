@@ -1,6 +1,28 @@
 {
- "updatedAt": "2026-12-29T05:11:28Z",
+ "updatedAt": "2026-12-29T14:11:35Z",
  "items": [
+  {
+   "id": "2026-12-29-zerodha-nri-account-opening-online",
+   "d": "2026-12-29",
+   "who": "Zerodha",
+   "tag": "New product",
+   "title": "Zerodha makes NRI account opening fully online",
+   "body": "NRIs in FATF-compliant countries can apply, verify by video call and e-sign online, in as little as 24 hours, with no couriered papers. Those without Aadhaar or access to their Aadhaar-linked mobile cannot e-sign online yet. Kotak Mahindra Bank joins as the seventh NRE-PIS partner bank.",
+   "srcName": "Zerodha Z-Connect",
+   "srcUrl": "https://zerodha.com/z-connect/business-updates/opening-an-nri-account-is-now-completely-online",
+   "addedAt": "2026-12-29T14:11:35Z"
+  },
+  {
+   "id": "2026-12-29-sebi-bond-platform-ad-code",
+   "d": "2026-12-29",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI tightens ad rules for online bond platforms from 8 April 2027",
+   "body": "Bond ads must warn that \"fixed returns are not guaranteed returns\". Ads for a specific bond must show the issuer, tenor, credit rating, price, yield to maturity and coupon as of a stated date. When a range of returns is quoted, the top rate cannot be highlighted.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html",
+   "addedAt": "2026-12-29T14:11:35Z"
+  },
   {
    "id": "2026-12-29-industry-fo-meesho-ola-electric-tata-motors",
    "d": "2026-12-29",
@@ -418,28 +440,6 @@
    "srcName": "Business Today",
    "srcUrl": "https://businesstoday.in/markets/story/stockal-shock-how-a-suspected-cyber-attack-may-have-put-crores-in-indian-investors-us-stock-holdings-at-risk-565679-2026-11-04",
    "addedAt": "2026-11-04T22:12:04Z"
-  },
-  {
-   "id": "2026-11-03-zerodha-instant-withdrawal-limit-5-lakh",
-   "d": "2026-11-03",
-   "who": "Zerodha",
-   "tag": "New product",
-   "title": "Zerodha raises free instant withdrawal limit to ₹5 lakh a day",
-   "body": "Zerodha has lifted its instant withdrawal limit from ₹2 lakh to ₹5 lakh per day, free of charge. It works 9 AM to 6 PM including weekends and holidays, with one request a day and a ₹100 minimum.",
-   "srcName": "Business Today",
-   "srcUrl": "https://www.businesstoday.in/personal-finance/story/zerodha-raises-instant-withdrawal-limit-to-rs5-lakh-nithin-kamath-says-rs1-lakh-crore-paid-out-free-565433-2026-11-03",
-   "addedAt": "2026-11-09T00:11:49Z"
-  },
-  {
-   "id": "2026-10-30-hdfc-sky-direct-bank-linked-funding",
-   "d": "2026-10-30",
-   "who": "HDFC Sky",
-   "tag": "New product",
-   "title": "HDFC Sky launches SKY Direct bank-linked funding for HDFC Bank customers",
-   "body": "SKY Direct holds funds in the customer's HDFC Bank savings account as trading limits; only the amount used for executed trades moves to the broker at day end. It covers cash, F&O, MTF and stock SIPs, and enables DDPI automatically for those without it.",
-   "srcName": "The Tribune",
-   "srcUrl": "https://tribuneindia.com/news/business/hdfc-securities-launches-sky-direct-enabling-instant-trading-with-smart-bank-linked-funding",
-   "addedAt": "2026-10-30T07:12:01Z"
   }
  ]
 }

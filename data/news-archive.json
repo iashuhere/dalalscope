@@ -2,6 +2,28 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-29-zerodha-nri-account-opening-online",
+   "d": "2026-12-29",
+   "who": "Zerodha",
+   "tag": "New product",
+   "title": "Zerodha makes NRI account opening fully online",
+   "body": "NRIs in FATF-compliant countries can apply, verify by video call and e-sign online, in as little as 24 hours, with no couriered papers. Those without Aadhaar or access to their Aadhaar-linked mobile cannot e-sign online yet. Kotak Mahindra Bank joins as the seventh NRE-PIS partner bank.",
+   "srcName": "Zerodha Z-Connect",
+   "srcUrl": "https://zerodha.com/z-connect/business-updates/opening-an-nri-account-is-now-completely-online",
+   "addedAt": "2026-12-29T14:11:35Z"
+  },
+  {
+   "id": "2026-12-29-sebi-bond-platform-ad-code",
+   "d": "2026-12-29",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI tightens ad rules for online bond platforms from 8 April 2027",
+   "body": "Bond ads must warn that \"fixed returns are not guaranteed returns\". Ads for a specific bond must show the issuer, tenor, credit rating, price, yield to maturity and coupon as of a stated date. When a range of returns is quoted, the top rate cannot be highlighted.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html",
+   "addedAt": "2026-12-29T14:11:35Z"
+  },
+  {
    "id": "2026-12-29-industry-fo-meesho-ola-electric-tata-motors",
    "d": "2026-12-29",
    "who": "Industry",
