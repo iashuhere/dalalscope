@@ -24,6 +24,8 @@ if (!SITE_URL.endsWith('/')) SITE_URL += '/';
 // Pages reports http:// for a custom domain until HTTPS is enforced; links should always be https.
 if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(SITE_URL)) SITE_URL = SITE_URL.replace(/^http:\/\//, 'https://');
 const BRAND = 'DalalScope';
+/* Search titles: keep the brand only when the whole title fits in about 60 characters (Google shows the site name separately anyway) */
+const fitTitle = (main) => (main.length + BRAND.length + 3 <= 60 ? `${main} | ${BRAND}` : main);
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const readJSON = (p, d) => { try { return JSON.parse(read(p)); } catch (e) { return d; } };
@@ -286,7 +288,7 @@ const srcLinks = (b) => b.links.map((l) => `<a href="${esc(l[1])}" target="_blan
 function buildHome(preview) {
   const root = '';
   const items = faqItems();
-  const title = `DalalScope: Brokerage Calculator India, Compare ${BROKERS.length} Broker Plans`;
+  const title = `Brokerage Calculator: Compare ${BROKERS.length} Indian Brokers | ${BRAND}`;
   const desc = `Pick any NSE stock and quantity to see what Zerodha, Groww, Angel One, Upstox, Dhan and ${BROKERS.length - 5} more plans charge, with STT, GST, stamp duty and DP charges included.`;
   const jsonld = [
     ORG_LD,
@@ -341,7 +343,7 @@ function brokerPage(g) {
   const canonical = SITE_URL + 'brokers/' + g.slug + '/';
   const p0 = g.plans[0];
   const mod = modBroker(g);
-  const title = `${g.name} Brokerage Calculator & Charges ${YEAR} | ${BRAND}`;
+  const title = fitTitle(`${g.name} Brokerage Calculator & Charges ${YEAR}`);
   const subject = g.plans.length > 1 ? `On its ${p0.plan} plan, ${g.name}` : g.name;
   const card = cardSentence(p0, subject);
   const facts = brokerFacts(g, root);
@@ -474,7 +476,7 @@ function aboutPage() {
       <p>Brokers change their rate cards often. If a rate here doesn’t match a broker’s official page${contact ? `, ${contact}` : ''}. Corrections go live as soon as they are checked against the broker’s own page, and every rate change is listed on <a href="${root}how-we-calculate/#changes">How we calculate</a>.</p></section>
     <section class="panel prose" aria-labelledby="ab-nfa"><h2 id="ab-nfa">Not investment advice</h2>
       <p>DalalScope compares published prices to help you understand costs. It does not recommend brokers, stocks or trades. Some plans are only for new accounts or need a paid subscription; check the broker’s terms before you open an account.</p></section>`;
-  return shell({ title: 'About DalalScope: Independent Brokerage Comparison for India', desc: 'Who runs DalalScope, where its stock prices and broker rates come from, how often they are checked, and how to report a wrong rate.', canonical: url, root, crumbs: 'About', jsonld: [ORG_LD].concat(PERSON_LD ? [PERSON_LD] : []).concat([{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About DalalScope', url, about: { '@id': SITE_URL + '#org' } }, crumbLD('About', url)]), body });
+  return shell({ title: 'About DalalScope: Independent Broker Cost Comparison', desc: 'Who runs DalalScope, where its stock prices and broker rates come from, how often they are checked, and how to report a wrong rate.', canonical: url, root, crumbs: 'About', jsonld: [ORG_LD].concat(PERSON_LD ? [PERSON_LD] : []).concat([{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About DalalScope', url, about: { '@id': SITE_URL + '#org' } }, crumbLD('About', url)]), body });
 }
 
 function privacyPage() {
@@ -554,7 +556,7 @@ function privacyPage() {
     <section class="panel prose pv-sec" aria-labelledby="pv-q"><h2 id="pv-q">Questions and changes</h2>
       <p>Write to ${mail} with any question about privacy. If this page changes, the date at the top changes too${REPO_URL ? `, and every earlier version stays public in the site’s <a href="${REPO_URL}/commits/main" target="_blank" rel="noopener">history on GitHub</a>` : ''}.</p>
     </section>`;
-  return shell({ title: 'Privacy: Your Trades Stay on Your Device | DalalScope', desc: 'DalalScope runs its calculators on your device. No accounts, no ads, no selling data, and your tradebook is never uploaded. Here is everything the site does and doesn’t collect.', canonical: url, root, crumbs: 'Privacy', jsonld: [ORG_LD, { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Privacy at DalalScope', url, dateModified: UPDATED, about: { '@id': SITE_URL + '#org' } }, crumbLD('Privacy', url)], body });
+  return shell({ title: 'Privacy: Your Trades Stay on Your Device | DalalScope', desc: 'DalalScope runs its calculators on your device: no accounts, no ads, no selling data, and your tradebook is never uploaded. Here is everything the site collects.', canonical: url, root, crumbs: 'Privacy', jsonld: [ORG_LD, { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Privacy at DalalScope', url, dateModified: UPDATED, about: { '@id': SITE_URL + '#org' } }, crumbLD('Privacy', url)], body });
 }
 
 function methodPage() {
@@ -626,7 +628,7 @@ function methodPage() {
       <ol class="changes">
         ${log}
       </ol></section>`;
-  return shell({ title: 'How We Calculate Brokerage, STT, GST and DP Charges | DalalScope', desc: 'The exact formula and rates DalalScope uses: brokerage rules, STT, stamp duty, exchange and SEBI fees, GST and DP charges, with a worked example and a log of rate changes.', canonical: url, root, crumbs: 'How we calculate', jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'How DalalScope calculates your costs', url, dateModified: status.ratesUpdatedAt || status.ratesCheckedAt, publisher: { '@id': SITE_URL + '#org' } },
+  return shell({ title: 'How We Calculate Brokerage, STT and GST | DalalScope', desc: 'The exact formula and rates DalalScope uses: brokerage, STT, stamp duty, exchange and SEBI fees, GST and DP charges, with a worked example and a rate change log.', canonical: url, root, crumbs: 'How we calculate', jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'How DalalScope calculates your costs', url, dateModified: status.ratesUpdatedAt || status.ratesCheckedAt, publisher: { '@id': SITE_URL + '#org' } },
   { '@context': 'https://schema.org', '@type': 'Dataset', name: 'Indian stock broker rate cards', description: 'Brokerage rules, DP charges and demat AMC for ' + BROKERS.length + ' Indian broker plans, checked daily against each broker\u2019s published charges page, with a public change log.', url, license: REPO_URL ? REPO_URL + '/blob/main/LICENSE' : undefined, isAccessibleForFree: true, creator: { '@id': SITE_URL + '#org' }, dateModified: status.ratesUpdatedAt || status.ratesCheckedAt, distribution: [{ '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: SITE_URL + 'data/brokers.json' }, { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: SITE_URL + 'data/changes.json' }] },
   crumbLD('How we calculate', url)], body });
 }
@@ -1063,7 +1065,7 @@ const CHEAP = [
     about: 'Most discount brokers charge a flat fee per options order however many lots it holds, but a few plans charge per lot, which adds up fast on multi-lot orders. Since 1 April 2026, STT is 0.05% of the sell value on futures and 0.15% of the premium sold on options.' },
   { slug: 'commodity', segs: ['mfut', 'mopt'], name: 'commodity trading', tile: 'commodity', h1: 'Cheapest broker for commodity trading', title: 'Cheapest Broker for Commodity (MCX) Trading in India',
     about: 'MCX futures on non-agricultural commodities pay commodity transaction tax (CTT) of 0.01% on the sell side, and commodity options 0.05% of the premium sold. Not every broker offers commodity trading; those that don’t are listed below the rankings.' },
-  { slug: 'currency', segs: ['cfut', 'copt'], name: 'currency trading', tile: 'currency', h1: 'Cheapest broker for currency trading', title: 'Cheapest Broker for Currency Derivatives Trading in India',
+  { slug: 'currency', segs: ['cfut', 'copt'], name: 'currency trading', tile: 'currency', h1: 'Cheapest broker for currency trading', title: 'Cheapest Broker for Currency Trading in India',
     about: 'Currency futures and options carry no STT, so brokerage and exchange charges make up almost the whole cost. Not every broker offers currency derivatives; those that don’t are listed below the rankings.' },
 ];
 const cheapUrl = (c) => 'cheapest-broker/' + c.slug + '/';
@@ -1182,8 +1184,8 @@ function cheapPage(cfg) {
   const f0 = facts[0];
   const sizes = cfg.segs.map(sizeTable);
   const qa = cheapFaq(cfg, facts);
-  const title = `${cfg.title} (${MONTH_YEAR}) | ${BRAND}`;
-  const desc = `${namesOf(f0.win, 3)} ${isAre(f0.win)} cheapest for ${cfg.name} on ${SHORT_EX[f0.s]}: ${inr(f0.win[0].c.total)} with all taxes. ${f0.rows.length} plans ranked with STT, GST${cfg.slug === 'delivery' ? ' and DP charges' : ''}, at small and large trade sizes.`;
+  const title = fitTitle(`${cfg.title} ${YEAR}`);
+  const desc = `${namesOf(f0.win, 3)} ${isAre(f0.win)} cheapest for ${cfg.name} on ${SHORT_EX[f0.s]}: ${inr(f0.win[0].c.total)} with all taxes. ${f0.rows.length} plans ranked with STT, GST${cfg.slug === 'delivery' ? ' and DP charges' : ''} included.`;
   const others = CHEAP.filter((c) => c !== cfg);
   const pops = FEATURED.slice(0, 10);
   const sections = facts.map((f, i) => `${rankTable(f, root)}
@@ -1248,7 +1250,7 @@ function cheapHub() {
       <h2 id="hub-m">What changes the ranking</h2>
       <ul class="notes">${moves.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
     </section>`;
-  return guidePage({ title: `Cheapest Broker in India by Segment (${MONTH_YEAR}) | ${BRAND}`, desc: `The cheapest stock broker for delivery, intraday, F&O, commodity and currency trading, with all ${BROKERS.length} plans ranked on real trades including STT, GST and DP charges.`, canonical: url, root, body, crumbs: [['Cheapest brokers', null]], jsonld: [crumbsLD([['Cheapest brokers', url]])] });
+  return guidePage({ title: `Cheapest Broker in India by Segment (${YEAR}) | ${BRAND}`, desc: `The cheapest stock broker for delivery, intraday, F&O, commodity and currency trading, with all ${BROKERS.length} plans ranked on real trades including STT, GST and DP charges.`, canonical: url, root, body, crumbs: [['Cheapest brokers', null]], jsonld: [crumbsLD([['Cheapest brokers', url]])] });
 }
 
 /* --- head-to-head comparisons --- */
@@ -1573,7 +1575,7 @@ function vsPage(p) {
       <h2 class="h-gap">Full rate cards</h2>
       <ul class="cmp-links"><li><a href="${root}brokers/${p.A.slug}/">${esc(A)} charges</a></li><li><a href="${root}brokers/${p.B.slug}/">${esc(B)} charges</a></li><li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li></ul>
     </section>`;
-  return guidePage({ title: `${A} vs ${B} Brokerage Charges ${YEAR}: Which Is Cheaper? | ${BRAND}`, desc, canonical: url, root, body, calc: true, noindex: !indexedPair(p),
+  return guidePage({ title: fitTitle(`${A} vs ${B} Brokerage Charges ${YEAR}`), desc, canonical: url, root, body, calc: true, noindex: !indexedPair(p),
     crumbs: [['Compare brokers', root + 'compare/'], [`${A} vs ${B}`, null]], jsonld: [articleLD(`${A} vs ${B}: brokerage charges compared`, url, '2026-10-31', mod), crumbsLD([['Compare brokers', SITE_URL + 'compare/'], [`${A} vs ${B}`, url]])] });
 }
 
@@ -1604,7 +1606,7 @@ function compareHub() {
       </table></div>
     </section>
     ${blocks}`;
-  return guidePage({ title: `Compare Indian Stock Brokers Head to Head (${YEAR}) | ${BRAND}`, desc: `${pairList.length} broker comparisons, including Zerodha vs Groww, Angel One vs Upstox and Dhan vs Zerodha: brokerage, DP and AMC side by side with real trade costs.`, canonical: url, root, body, crumbs: [['Compare brokers', null]], jsonld: [crumbsLD([['Compare brokers', url]])] });
+  return guidePage({ title: `Compare Indian Brokers Head to Head (${YEAR}) | ${BRAND}`, desc: `${pairList.length} broker comparisons, including Zerodha vs Groww, Angel One vs Upstox and Dhan vs Zerodha: brokerage, DP and AMC side by side with real trade costs.`, canonical: url, root, body, crumbs: [['Compare brokers', null]], jsonld: [crumbsLD([['Compare brokers', url]])] });
 }
 
 /* --- crypto exchange fees --- */
@@ -1699,7 +1701,7 @@ function switchPage() {
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Broker switch savings calculator', url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@id': SITE_URL + '#org' }, description: 'Prices a year of your trades at ' + BROKERS.length + ' Indian broker plans and shows how much you would save by switching.' },
     crumbsLD([['Switch savings calculator', url]]), faqLD(qa)];
-  return guidePage({ title: `Broker Switch Calculator: How Much Would You Save? (${MONTH_YEAR}) | ${BRAND}`, desc: `Pick your broker and add your tradebook or how you trade. See a year of charges at all ${BROKERS.length} Indian broker plans, including STT, GST and DP charges, and how much you would save by switching.`, canonical: url, root, jsonld, body, crumbs: [['Switch savings calculator', null]],
+  return guidePage({ title: `Broker Switch Savings Calculator for India | ${BRAND}`, desc: `Add your tradebook or how you trade and see a year of charges at all ${BROKERS.length} Indian broker plans, with STT, GST and DP charges, and what you\u2019d save by switching.`, canonical: url, root, jsonld, body, crumbs: [['Switch savings calculator', null]],
     scripts: `\n<script src="${root}assets/engine.js?v=${ENG_V}" defer></script>\n<script src="${root}assets/switch.js?v=${SW_V}" defer></script>\n<script src="${root}assets/statement.js?v=${ST_V}" defer></script>` });
 }
 
@@ -1760,7 +1762,7 @@ function cryptoPage() {
       <ul class="cmp-links"><li><a href="${root}">Brokerage calculator</a></li>${CHEAP.map((c) => `<li><a href="${root}${cheapUrl(c)}">Cheapest for ${esc(c.tile)}</a></li>`).join('')}<li><a href="${root}compare/">Compare brokers</a></li></ul>
     </section>`;
   const rankLD = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Indian crypto exchanges by published spot fee', itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: big.length, itemListElement: big.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.e.name })) };
-  return guidePage({ title: `Crypto Exchange Fees in India Compared (${MONTH_YEAR}) | ${BRAND}`, desc: `What a \u20B91 lakh crypto trade really deducts at ${joinNames(big.map((r) => r.e.name))}: trading fees, 18% GST and the 1% TDS, from each exchange\u2019s official fee page.`, canonical: url, root, body,
+  return guidePage({ title: `Crypto Exchange Fees in India Compared (${YEAR}) | ${BRAND}`, desc: `What a \u20B91 lakh crypto trade really deducts at ${joinNames(big.map((r) => r.e.name))}: trading fees, 18% GST and the 1% TDS, from each exchange\u2019s official fee page.`, canonical: url, root, body,
     crumbs: [['Crypto exchange fees', null]], jsonld: [articleLD('Crypto Exchange Fees in India Compared', url, '2026-11-16', latestDate('2026-11-17', istDate(CRYPTO.checkedAt))), rankLD, crumbsLD([['Crypto exchange fees', url]]), faqLD(qa)] });
 }
 
@@ -1857,6 +1859,8 @@ w('index.html', buildHome(false));
 w('assets/site.css', css);
 w('assets/app.js', appJs);
 for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(OUT, 'assets', f));
+/* browsers and Googlebot ask for /favicon.ico at the site root whatever the <link rel=icon> says */
+if (fs.existsSync(path.join(ROOT, 'assets', 'favicon.ico'))) fs.copyFileSync(path.join(ROOT, 'assets', 'favicon.ico'), path.join(OUT, 'favicon.ico'));
 for (const f of fs.readdirSync(DATA)) if (f.endsWith('.json')) w('data/' + f, read(path.join(DATA, f)));
 groups.forEach((g) => w('brokers/' + g.slug + '/index.html', brokerPage(g)));
 w('assets/engine.js', engineAsset);
