@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-29T04:11:19Z",
+ "updatedAt": "2026-12-29T05:11:28Z",
  "items": [
   {
    "id": "2026-12-29-industry-fo-meesho-ola-electric-tata-motors",
@@ -22,6 +22,17 @@
    "srcName": "Zerodha",
    "srcUrl": "https://zerodha.com/marketintel/bulletin/466467/commodity-markets-to-remain-closed-for-the-evening-session-on-january-1-2027",
    "addedAt": "2026-12-28T08:11:22Z"
+  },
+  {
+   "id": "2026-12-24-fyers-prime-api-order-brokerage",
+   "d": "2026-12-24",
+   "who": "FYERS",
+   "tag": "Pricing",
+   "title": "FYERS cuts API order brokerage to ₹10 for Prime subscribers",
+   "body": "From 24 December 2026, orders placed through FYERS APIs cost Prime members ₹10 each, down from ₹15. App and web orders on Prime stay at ₹15, and the standard plan pays ₹20. Prime costs ₹499 a month or ₹4,990 a year, plus 18% GST.",
+   "srcName": "FYERS Community",
+   "srcUrl": "https://fyers.in/community/t/wrong-higher-brokerage-is-applied/25900",
+   "addedAt": "2026-12-29T05:11:28Z"
   },
   {
    "id": "2026-12-24-industry-cdsl-ecas-bank-deposits",
@@ -429,17 +440,6 @@
    "srcName": "The Tribune",
    "srcUrl": "https://tribuneindia.com/news/business/hdfc-securities-launches-sky-direct-enabling-instant-trading-with-smart-bank-linked-funding",
    "addedAt": "2026-10-30T07:12:01Z"
-  },
-  {
-   "id": "2026-10-25-sebi-weighs-terminal-safeguards-and",
-   "d": "2026-10-25",
-   "who": "SEBI",
-   "tag": "Rule change",
-   "title": "SEBI weighs terminal safeguards and size-based rules for brokers",
-   "body": "Proposals include tying trading terminals to MAC and static IP addresses to stop misuse, and compliance duties that scale with a broker’s size and reliance on technology. These are not final rules and no dates have been set.",
-   "srcName": "Kotak Neo News",
-   "srcUrl": "https://www.kotakneo.com/news/regulations/sebi-trading-terminal-safeguards-broker-compliance-ai-rules/",
-   "addedAt": "2026-10-26T12:00:00Z"
   }
  ]
 }
