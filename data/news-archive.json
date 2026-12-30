@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-29-industry-bse-extra-fo-margin-22-stocks",
+   "d": "2026-12-29",
+   "who": "Industry",
+   "tag": "Rule change",
+   "title": "BSE to charge 15% extra margin on 22 F&O stocks from 1 January",
+   "body": "The extra exposure margin applies where the top 10 clients hold over 20% of a stock's market-wide position limit. The list includes Canara Bank, Bandhan Bank, IDFC First Bank, Biocon and Ambuja Cements. It runs from 1 January 2027 until the January contracts expire.",
+   "srcName": "Free Press Journal",
+   "srcUrl": "https://www.freepressjournal.in/business/bse-raises-the-bar-for-fo-traders-22-stocks-face-15-additional-margin-from-january-1",
+   "addedAt": "2026-12-30T02:11:28Z"
+  },
+  {
    "id": "2026-12-29-zerodha-nri-account-opening-online",
    "d": "2026-12-29",
    "who": "Zerodha",
