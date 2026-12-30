@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-30T10:11:31Z",
+ "updatedAt": "2026-12-30T11:11:37Z",
  "items": [
+  {
+   "id": "2026-12-30-zerodha-quarterly-settlement-january",
+   "d": "2026-12-30",
+   "who": "Zerodha",
+   "tag": "Rule change",
+   "title": "Zerodha to return unused funds to bank accounts after 1 January",
+   "body": "Under the mandatory quarterly settlement, funds left unused at the end of 1 January 2027 go back to customers' bank accounts, expected during 2 January. Withdrawals requested on 1 January are processed on 2 January, when instant withdrawals will not be available.",
+   "srcName": "Zerodha Bulletin",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466781/quarterly-settlement-of-funds-january-2027",
+   "addedAt": "2026-12-30T11:11:37Z"
+  },
   {
    "id": "2026-12-29-industry-bse-extra-fo-margin-22-stocks",
    "d": "2026-12-29",
@@ -66,6 +77,17 @@
    "srcName": "Zerodha",
    "srcUrl": "https://zerodha.com/marketintel/bulletin/466467/commodity-markets-to-remain-closed-for-the-evening-session-on-january-1-2027",
    "addedAt": "2026-12-28T08:11:22Z"
+  },
+  {
+   "id": "2026-12-24-fyers-trading-insights-reports",
+   "d": "2026-12-24",
+   "who": "FYERS",
+   "tag": "New product",
+   "title": "FYERS adds Trading Insights reports that go beyond profit and loss",
+   "body": "The report shows win rate, maximum drawdown and risk-adjusted ratios, with separate views for F&O, commodities and stocks. It breaks results down by instrument, session, time and day, and customers can add trades made with other brokers.",
+   "srcName": "FYERS",
+   "srcUrl": "https://fyers.in/whats-new/introducing-trading-insights",
+   "addedAt": "2026-12-30T11:11:37Z"
   },
   {
    "id": "2026-12-24-fyers-prime-api-order-brokerage",
@@ -418,28 +440,6 @@
    "srcName": "Business Today",
    "srcUrl": "https://www.businesstoday.in/markets/trending-stocks/story/sebi-mulls-limits-on-margin-trading-as-retail-leverage-hits-rs-1-53-lakh-crore-says-report-567824-2026-11-17",
    "addedAt": "2026-11-18T04:12:01Z"
-  },
-  {
-   "id": "2026-11-13-sahi-commodity-futures-flat-fee",
-   "d": "2026-11-13",
-   "who": "Sahi",
-   "tag": "Pricing",
-   "title": "Sahi lists commodity futures at a flat ₹10 per order",
-   "body": "Sahi's charges page now shows commodity futures brokerage as a flat ₹10 per executed order, replacing the earlier lower of ₹10 or 0.05% of order value.",
-   "srcName": "Sahi charges page",
-   "srcUrl": "https://www.sahi.com/pricing",
-   "addedAt": "2026-11-13T05:12:26Z"
-  },
-  {
-   "id": "2026-11-06-zerodha-fund-house-renamed-case-funds",
-   "d": "2026-11-06",
-   "who": "Zerodha",
-   "tag": "Rebrand",
-   "title": "Zerodha Fund House renamed Zerodha CASE Funds as CASE Platforms joins",
-   "body": "Zerodha's mutual fund arm is now Zerodha CASE Funds, with CASE Platforms (formerly smallcase) as co-sponsor. It manages about ₹20,000 crore for over 12 lakh investors; schemes will be renamed but the passive, direct-plan approach is unchanged.",
-   "srcName": "Business Today",
-   "srcUrl": "https://www.businesstoday.in/personal-finance/story/zerodha-fund-house-becomes-zerodha-case-funds-as-investor-base-crosses-12-lakh-in-three-years-566285-2026-11-06",
-   "addedAt": "2026-11-09T00:11:49Z"
   }
  ]
 }
