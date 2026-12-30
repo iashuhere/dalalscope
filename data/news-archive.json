@@ -46,6 +46,17 @@
    "addedAt": "2026-12-29T04:11:19Z"
   },
   {
+   "id": "2026-12-28-fyers-gtt-market-orders",
+   "d": "2026-12-28",
+   "who": "FYERS",
+   "tag": "New product",
+   "title": "FYERS lets GTT orders execute at market price",
+   "body": "FYERS customers can now place GTT (good till triggered) orders, both Single and OCO, at market price. Once triggered, they execute at the best available price within Market Price Protection limits, so an order can stay pending if the price moves beyond that band.",
+   "srcName": "FYERS",
+   "srcUrl": "https://fyers.in/whats-new/introducing-market-orders-for-gtt",
+   "addedAt": "2026-12-30T10:11:31Z"
+  },
+  {
    "id": "2026-12-28-industry-commodity-evening-session-1-january",
    "d": "2026-12-28",
    "who": "Industry",

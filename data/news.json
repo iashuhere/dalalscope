@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30T02:11:28Z",
+ "updatedAt": "2026-12-30T10:11:31Z",
  "items": [
   {
    "id": "2026-12-29-industry-bse-extra-fo-margin-22-stocks",
@@ -44,6 +44,17 @@
    "srcName": "Zerodha Bulletin",
    "srcUrl": "https://zerodha.com/marketintel/bulletin/466648/introduction-of-fo-contracts-on-7-individual-securities",
    "addedAt": "2026-12-29T04:11:19Z"
+  },
+  {
+   "id": "2026-12-28-fyers-gtt-market-orders",
+   "d": "2026-12-28",
+   "who": "FYERS",
+   "tag": "New product",
+   "title": "FYERS lets GTT orders execute at market price",
+   "body": "FYERS customers can now place GTT (good till triggered) orders, both Single and OCO, at market price. Once triggered, they execute at the best available price within Market Price Protection limits, so an order can stay pending if the price moves beyond that band.",
+   "srcName": "FYERS",
+   "srcUrl": "https://fyers.in/whats-new/introducing-market-orders-for-gtt",
+   "addedAt": "2026-12-30T10:11:31Z"
   },
   {
    "id": "2026-12-28-industry-commodity-evening-session-1-january",
@@ -429,17 +440,6 @@
    "srcName": "Business Today",
    "srcUrl": "https://www.businesstoday.in/personal-finance/story/zerodha-fund-house-becomes-zerodha-case-funds-as-investor-base-crosses-12-lakh-in-three-years-566285-2026-11-06",
    "addedAt": "2026-11-09T00:11:49Z"
-  },
-  {
-   "id": "2026-11-06-industry-angel-one-overtakes-zerodha-no2",
-   "d": "2026-11-06",
-   "who": "Industry",
-   "tag": "Market share",
-   "title": "Angel One overtakes Zerodha as No. 2 broker by active NSE clients",
-   "body": "Angel One had 69.98 lakh active NSE clients at the end of October 2026, ahead of Zerodha's 67.6 lakh. Groww remains the largest with over 1.37 crore clients.",
-   "srcName": "Whalesbook",
-   "srcUrl": "https://www.whalesbook.com/news/English/brokerage-reports/Angel-One-Overtakes-Zerodha-to-Become-Indias-Second-Largest-Broker/6aed7c3c4fc30694db60bae1",
-   "addedAt": "2026-11-06T08:12:38Z"
   }
  ]
 }
