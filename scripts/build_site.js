@@ -384,32 +384,85 @@ function extraCompare(k, t) {
 const HIDDEN_URL = 'hidden-charges/';
 const EXTRA_CHECKED = BROKERS.map((b) => (b.extra && b.extra.checked) || '').sort().pop() || '2026-12-29';
 const cmpCell = (t) => (t === '—' ? '<td class="nc">—</td>' : `<td>${esc(t)}</td>`);
+/* DP charge per sell and demat AMC, compared across plans */
+const amcYearly = (t) => {
+  if (!t) return null;
+  if (/once|lifetime/i.test(t)) return null;
+  let m = /then ₹\s?(\d[\d,]*)/.exec(t); if (m) return +m[1].replace(/,/g, '');
+  if (/^(₹0|free)\b/i.test(t) && !/year one/i.test(t)) return 0;
+  m = /^₹\s?(\d[\d,]*)(?: \+ GST)?\/yr/.exec(t); return m ? +m[1].replace(/,/g, '') : null;
+};
+const DP_VALS = BROKERS.map((b) => b.dp).filter((v) => v != null).sort((a, z) => a - z);
+const AMC_VALS = BROKERS.map((b) => amcYearly(b.amc)).filter((v) => v != null).sort((a, z) => a - z);
+const median = (v) => v[Math.floor((v.length - 1) / 2)];
+const inrZ = (v) => (v === 0 ? '₹0' : inr(v));
+function rankWords(v, vals, fmt) {
+  const n = vals.length, same = vals.filter((x) => x === v).length, min = vals[0], max = vals[n - 1], med = median(vals);
+  if (v === min) return `${same > 1 ? 'Joint lowest' : 'Lowest'} of the ${n} plans that list it`;
+  if (v === max) return `${same > 1 ? 'Joint highest' : 'Highest'} of the ${n} plans that list it`;
+  if (v === med) return `The typical figure here (${fmt(med)})`;
+  return `${v < med ? 'Below' : 'Above'} the typical ${fmt(med)}`;
+}
+const dpCompare = (b) => (b.dp == null ? '—' : b.dp === 0 ? `No DP charge; ${DP_VALS.filter((x) => x > 0).length} of the ${DP_VALS.length} plans that list one charge it` : rankWords(b.dp, DP_VALS, inr));
+function amcCompare(b) {
+  const v = amcYearly(b.amc), zero = AMC_VALS.filter((x) => x === 0).length, n = AMC_VALS.length;
+  if (v == null) return /once|lifetime/i.test(b.amc || '') ? 'A one-time fee, not a yearly charge' : '—';
+  if (v === 0) return `No yearly AMC, like ${zero - 1} of the other ${n - 1} plans with a stated fee`;
+  return `${zero} of the ${n} plans with a stated fee charge no AMC${v === AMC_VALS[n - 1] ? '; this is the highest' : ''}`;
+}
+const dpText = (b) => (b.dp == null ? null : b.dp === 0 ? '₹0' : `${inr(b.dp)} per stock, each day you sell, GST included`);
+const amcText = (b) => (b.amc && !/not on plan page/i.test(b.amc) ? b.amc : null);
 function otherChargesSection(g, root) {
-  const b = g.plans.find((x) => x.extra) || g.plans[0], x = b.extra, name = g.name;
-  const when = x && x.checked ? fmtISODate(x.checked) : RATES_DATE;
+  const b = g.plans.find((x) => x.extra) || g.plans[0], x = b.extra || {}, name = g.name;
+  const when = x.checked ? fmtISODate(x.checked) : RATES_DATE;
   const all = ` <a href="${root}${HIDDEN_URL}">Compare these fees across all ${BROKERS.length} plans</a>.`;
-  if (!x || EXTRA_ROWS.every(([k]) => !x[k])) {
-    return `<section class="panel oc" aria-labelledby="oc-h">
-      <h2 id="oc-h">${esc(name)} charges outside brokerage</h2>
-      <p class="sub">${esc(name)}’s charges pages could not be opened when we checked on ${when}, so its account opening, call &amp; trade, square-off, pledge, MTF and late-payment charges are not shown here. Ask ${esc(name)} for them before you open an account.${all}</p>
-    </section>`;
-  }
-  const missing = EXTRA_ROWS.filter(([k]) => !x[k]).map(([, l]) => l.toLowerCase().replace('mtf', 'MTF'));
-  const rows = EXTRA_ROWS.map(([k, l, d]) => x[k]
-    ? `<tr><th scope="row"><abbr title="${esc(d)}">${esc(l)}</abbr></th><td>${esc(x[k])}</td>${cmpCell(extraCompare(k, x[k]))}</tr>`
-    : `<tr class="na"><th scope="row"><abbr title="${esc(d)}">${esc(l)}</abbr></th><td>Not listed on the charges page</td>${cmpCell('—')}</tr>`).join('\n          ');
+  const dead = EXTRA_ROWS.every(([k]) => !x[k]);
+  const row = (l, d, v, c, na) => v
+    ? `<tr><th scope="row"><abbr title="${esc(d)}">${esc(l)}</abbr></th><td>${esc(v)}</td>${cmpCell(c)}</tr>`
+    : `<tr class="na"><th scope="row"><abbr title="${esc(d)}">${esc(l)}</abbr></th><td>${na}</td>${cmpCell('—')}</tr>`;
+  const rows = [
+    row('DP charge per sell', 'The depository fee each time you sell shares from your demat, once per stock per day.', dpText(b), dpCompare(b), 'Not published on the plan page'),
+    row('Demat AMC', 'The yearly fee for keeping the demat account open.', amcText(b), amcCompare(b), 'Not published on the plan page'),
+  ].concat(dead ? [] : EXTRA_ROWS.map(([k, l, d]) => row(l, d, x[k], x[k] ? extraCompare(k, x[k]) : '—', 'Not listed on the charges page'))).join('\n          ');
+  const missing = dead ? [] : EXTRA_ROWS.filter(([k]) => !x[k]).map(([, l]) => l.toLowerCase().replace('mtf', 'MTF'));
+  const intro = dead
+    ? `${esc(name)}’s DP charge and AMC are below. Its charges pages could not be opened when we checked on ${when}, so its account opening, call &amp; trade, square-off, pledge, MTF and late-payment charges are not shown; ask ${esc(name)} for them before you open an account.`
+    : `Brokerage is not the whole bill. These are the fees ${esc(name)} lists for things a brokerage calculator leaves out${g.plans.length > 1 ? `, for the ${esc(b.plan)} plan` : ''}; <a href="${root}${HIDDEN_URL}#hc-what">what each one is</a>.${missing.length ? ` ${esc(name)} does not list ${esc(listAnd(missing))} there, so ask before you assume ${missing.length > 1 ? 'they are' : 'it is'} free.` : ''}`;
   const src = x.src ? ` Source: <a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(x.src.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>, checked ${when}.` : '';
   return `<section class="panel oc" aria-labelledby="oc-h">
-      <h2 id="oc-h">${esc(name)} charges outside brokerage</h2>
-      <p class="sub">Brokerage is not the whole bill. These are the fees ${esc(name)} lists for things a brokerage calculator leaves out${g.plans.length > 1 ? `, for the ${esc(b.plan)} plan` : ''}; <a href="${root}${HIDDEN_URL}#hc-what">what each one is</a>.${missing.length ? ` ${esc(name)} does not list ${esc(listAnd(missing))} there, so ask before you assume ${missing.length > 1 ? 'they are' : 'it is'} free.` : ''}</p>
+      <h2 id="oc-h">${esc(name)} DP charges, AMC and other fees</h2>
+      <p class="sub">${intro}</p>
       <div class="table-scroll"><table class="ex-t gt oc-t">
         <thead><tr><th scope="col">Charge</th><th scope="col">${esc(name)}</th><th scope="col">How it compares</th></tr></thead>
         <tbody>
           ${rows}
         </tbody>
       </table></div>
-      <p class="fine">GST at 18% is added where the broker says so. Rupee comparisons use the charge before GST; interest comparisons convert daily rates to a year.${src}${all}</p>
+      <p class="fine">The DP charge includes GST. Other rupee figures are before GST where the broker adds it, and interest comparisons convert daily rates to a year.${src}${all}</p>
     </section>`;
+}
+
+/* questions people search for, answered from the same data */
+function brokerQA(g) {
+  const b = g.plans.find((x) => x.extra) || g.plans[0], x = b.extra || {}, name = g.name;
+  const plan = g.plans.length > 1 ? ` on the ${b.plan} plan` : '';
+  const qa = [];
+  const cheaper = (v, vals) => vals.filter((y) => y > v).length, dearer = (v, vals) => vals.filter((y) => y < v).length;
+  qa.push([`What are ${name}’s DP charges?`, b.dp == null
+    ? `${name} does not publish its DP charge on the plan page${plan}, so check its demat tariff before you sell; ${DP_VALS.length} of the ${BROKERS.length} plans here do publish one.`
+    : b.dp === 0 ? `${name} charges no DP fee when you sell shares from your demat${plan}. ${DP_VALS.filter((v) => v > 0).length} of the ${DP_VALS.length} plans here that publish a DP charge do charge one.`
+    : `${inr(b.dp)} including GST${plan}, charged once for each stock you sell from your demat on a day, whatever the quantity. ${cheaper(b.dp, DP_VALS) ? `${cheaper(b.dp, DP_VALS)} of the other plans here charge more` : 'No plan here charges more'} and ${dearer(b.dp, DP_VALS) ? `${dearer(b.dp, DP_VALS)} charge less` : 'none charges less'}.`]);
+  const av = amcYearly(b.amc);
+  qa.push([`Does ${name} charge an AMC?`, !amcText(b)
+    ? `${name} does not list its demat AMC on the plan page${plan}, so ask before you open the account.`
+    : av === 0 ? `No. ${name} lists its demat AMC as ${b.amc}${plan}.`
+    : av == null ? `${name} lists its demat AMC as ${b.amc}${plan}.`
+    : `Yes: ${b.amc}${plan}. ${AMC_VALS.filter((v) => v < av).length} of the ${AMC_VALS.length} plans here with a stated AMC charge less${av === AMC_VALS[AMC_VALS.length - 1] ? ', and none charges more' : ''}.`]);
+  if (x.callTrade || x.sqoff) qa.push([`What does ${name} charge for call & trade and auto square-off?`,
+    [x.callTrade ? `Call & trade: ${x.callTrade}.` : `${name} does not list a call & trade charge.`, x.sqoff ? `Auto square-off: ${x.sqoff}.` : `${name} does not list an auto square-off charge.`].join(' ')]);
+  if (x.mtf) { const c = extraCompare('mtf', x.mtf); qa.push([`What is ${name}’s MTF interest rate?`, `${x.mtf}, as listed on ${name}’s charges page.${c !== '—' ? ` ${c.replace(/^The typical figure here/, 'That is the typical starting rate here')}.` : ''}`]); }
+  if (x.pledge) qa.push([`What are ${name}’s pledge charges?`, `${x.pledge}.`]);
+  return qa;
 }
 
 /* ---------- broker pages ---------- */
@@ -425,15 +478,19 @@ function brokerPage(g) {
   const leadFact = facts.find((f) => !f.html);
   const rest = facts.filter((f) => f !== leadFact);
   const lead = card + (leadFact ? ' ' + leadFact.text : '');
-  const desc = clip(card + (leadFact && card.length < 110 ? ' ' + leadFact.text : ''), 158);
+  const av0 = amcYearly(p0.amc);
+  const fee = [p0.dp != null ? `DP charge ${p0.dp === 0 ? '₹0' : inr(p0.dp)} per sell` : '', av0 != null ? `AMC ${av0 ? '₹' + av0 + '/yr' : '₹0'}` : ''].filter(Boolean).join(', ');
+  const rates = ['del', 'intra', 'opt'].filter((s) => p0.r[s]).map((s) => `${shortRule(p0.r[s]).replace(/ or [^,]* of premium, if higher$/, '')} ${SEG_WORD[s]}`).join(', ');
+  const desc = clip(`${g.name} ${fee ? fee + '. Brokerage' : 'brokerage'}: ${rates}. Plus call & trade, square-off, pledge and MTF fees, with a calculator.`, 158);
   const others = nearestGroups(g, 6);
   const vsWith = pairList.filter((p) => p.A === g || p.B === g).sort((x, y) => indexedPair(y) - indexedPair(x));
+  const qa = brokerQA(g);
   const jsonld = [Object.assign(articleLD(g.name + ' brokerage charges and calculator', canonical, trackedSince(g), mod), { about: { '@type': 'Organization', name: g.name, url: p0.links[0] ? p0.links[0][1] : undefined, foundingDate: (HIST[g.name] || {}).founded } }),
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: BRAND, item: SITE_URL },
     { '@type': 'ListItem', position: 2, name: 'Rate cards', item: SITE_URL + '#rate-cards' },
     { '@type': 'ListItem', position: 3, name: g.name + ' brokerage charges', item: canonical },
-  ] }];
+  ] }, faqLD(qa)];
   const planBlocks = g.plans.map((b) => {
     const segRows = E.SEGS.map((s) => {
       const r = b.r[s];
@@ -476,6 +533,7 @@ function brokerPage(g) {
     ${otherChargesSection(g, root)}
     ${stockExample(g, groups.indexOf(g))}
     ${brokerHistory(g, root)}
+    ${faqBlock(qa)}
     <section class="panel" aria-labelledby="cmp-h">
 ${vsWith.length ? `      <h2 id="cmp-h">${esc(g.name)} head to head</h2>
       <ul class="cmp-links">${vsWith.map((p) => `<li><a href="${root}compare/${p.slug}/">${esc(p.A.name)} vs ${esc(p.B.name)}</a></li>`).join('')}</ul>
@@ -1851,8 +1909,10 @@ function hiddenChargesPage() {
   const isAre = (a) => (a.length > 1 ? 'are' : 'is');
   const at = (k, v) => S[k].listed.filter((b) => EXTRA_NUM[k](b.extra[k]) === v).map(fullName);
   const free = (k) => S[k].listed.filter((b) => exFree(b.extra[k])).map(fullName);
-  const lead = `A brokerage calculator stops at the order. These fees don’t. Across the ${BROKERS.length} plans we track, call & trade costs ${rng('callTrade')} an order where it is listed, an auto square-off ${rng('sqoff')}, and margin trading (MTF) interest starts anywhere from ${S.mtf.min}% to ${S.mtf.max}% a year.`;
-  const tiles = EXTRA_ROWS.map(([k, l]) => {
+  const lead = `A brokerage calculator stops at the order. These fees don’t. Across the ${BROKERS.length} plans we track, the DP charge on a sale runs from ${inrZ(DP_VALS[0])} to ${inr(DP_VALS[DP_VALS.length - 1])}, call & trade costs ${rng('callTrade')} an order where it is listed, an auto square-off ${rng('sqoff')}, and margin trading (MTF) interest starts anywhere from ${S.mtf.min}% to ${S.mtf.max}% a year.`;
+  const dpAt = (v) => BROKERS.filter((b) => b.dp === v).map(fullName);
+  const baseTiles = `<div><dt>DP charge per sell</dt><dd><b>${inrZ(DP_VALS[0])} to ${inr(DP_VALS[DP_VALS.length - 1])}</b><small>Typical ${inr(median(DP_VALS))} · listed by ${DP_VALS.length} of ${BROKERS.length}</small></dd></div><div><dt>Demat AMC</dt><dd><b>₹0 at ${AMC_VALS.filter((v) => v === 0).length} of ${AMC_VALS.length}</b><small>Up to ₹${AMC_VALS[AMC_VALS.length - 1]} a year · ${BROKERS.length - AMC_VALS.length} are slab-based, one-time or unlisted</small></dd></div>`;
+  const tiles = baseTiles + EXTRA_ROWS.map(([k, l]) => {
     const st = S[k], n = st.listed.length;
     const v = k === 'open' ? `Free at ${st.free} of ${n}` : k === 'pledge' ? `${n} of ${BROKERS.length} list a fee` : rng(k);
     const sub = k === 'open' || k === 'pledge' ? `${BROKERS.length - n} plans do not list it` : `Typical ${exFmt(k, st.med)}${k === 'mtf' ? ' (starting rate)' : ''} · listed by ${n} of ${BROKERS.length}`;
@@ -1862,7 +1922,8 @@ function hiddenChargesPage() {
   const rows = list.map((b) => {
     const x = b.extra || {}, g = gOf(b);
     const none = EXTRA_ROWS.every(([k]) => !x[k]);
-    const cells = none ? `<td class="na" colspan="${EXTRA_ROWS.length}">The charges page could not be opened when we checked</td>` : EXTRA_ROWS.map(([k]) => x[k] ? `<td>${esc(x[k])}</td>` : `<td class="na">Not listed</td>`).join('');
+    const base = `<td${b.dp == null ? ' class="na"' : ''}>${b.dp == null ? 'Not published' : esc(inrZ(b.dp))}</td><td${amcText(b) ? '' : ' class="na"'}>${amcText(b) ? esc(b.amc) : 'Not published'}</td>`;
+    const cells = base + (none ? `<td class="na" colspan="${EXTRA_ROWS.length}">The charges page could not be opened when we checked</td>` : EXTRA_ROWS.map(([k]) => x[k] ? `<td>${esc(x[k])}</td>` : `<td class="na">Not listed</td>`).join(''));
     return `<tr><th scope="row"><a href="${root}brokers/${g.slug}/">${esc(g.name)}</a>${g.plans.length > 1 || b.plan !== 'Standard' ? `<small>${esc(b.plan)}</small>` : ''}${x.src ? `<small><a href="${esc(x.src)}" target="_blank" rel="noopener">source</a></small>` : ''}</th>${cells}</tr>`;
   }).join('\n          ');
   const tips = [
@@ -1877,7 +1938,8 @@ function hiddenChargesPage() {
     ['Which brokers charge nothing for call and trade?', `${free('callTrade').length ? listAnd(free('callTrade')) + ' list call & trade as free.' : 'None of the plans here list call & trade as free.'} Where it is charged, it runs from ${rng('callTrade', paidMin('callTrade'))} an order, and ${exFmt('callTrade', S.callTrade.med)} is typical. ${BROKERS.length - S.callTrade.listed.length} of the ${BROKERS.length} plans do not list it on their charges page.`],
     ['What does an auto square-off cost?', `From ${rng('sqoff')} an order at the ${S.sqoff.listed.length} plans that list it, usually plus GST. The lowest ${isAre(at('sqoff', S.sqoff.min))} ${listAnd(at('sqoff', S.sqoff.min))}; the highest ${isAre(at('sqoff', S.sqoff.max))} ${listAnd(at('sqoff', S.sqoff.max))}. You avoid it by closing the position yourself before the broker’s cut-off.`],
     ['Which broker has the lowest MTF interest rate?', `By starting rate, ${listAnd(at('mtf', S.mtf.min))} at about ${S.mtf.min}% a year, against ${S.mtf.med}% for a typical plan here. Many brokers charge more as the amount you borrow grows, so check the slab for your amount before you compare.`],
-    ['Are these all the charges I pay?', `No. Brokerage, GST, STT, exchange and SEBI fees, stamp duty and the DP charge on every sale are in our calculator and on each broker’s page. This page covers the broker fees outside that: account opening, call & trade, auto square-off, pledge, MTF interest and late-payment interest.`],
+    ['Which broker has the lowest DP charge?', `${listAnd(dpAt(DP_VALS[0]))} ${dpAt(DP_VALS[0]).length > 1 ? 'have' : 'has'} the lowest DP charge here, at ${inrZ(DP_VALS[0])} per sell. ${inr(median(DP_VALS))} is typical, and the highest is ${listAnd(dpAt(DP_VALS[DP_VALS.length - 1]))} at ${inr(DP_VALS[DP_VALS.length - 1])}. It is charged once per stock on each day you sell from your demat, so it matters most to investors who sell small amounts often.`],
+    ['Are these all the charges I pay?', `No. Brokerage, GST, STT, exchange and SEBI fees and stamp duty are in our calculator and on each broker’s page. This page covers the broker fees outside the order: DP charges, demat AMC, account opening, call & trade, auto square-off, pledge, MTF interest and late-payment interest.`],
   ];
   const body = `    <header class="bp-head">
       <h1>Hidden broker charges in India</h1>
@@ -1886,15 +1948,15 @@ function hiddenChargesPage() {
       <a class="cta" href="${root}#calculator">Work out brokerage and taxes in the calculator</a>
     </header>
     <section class="panel" aria-labelledby="hc-sum">
-      <h2 id="hc-sum">The six fees at a glance</h2>
+      <h2 id="hc-sum">The fees at a glance</h2>
       <dl class="facts hc-sum">${tiles}</dl>
-      <p class="fine">Rupee ranges are per order, before GST where the broker adds it. Interest rates are a year; daily rates are converted at 365 days.</p>
+      <p class="fine">DP charges include GST. Other rupee ranges are per order, before GST where the broker adds it. Interest rates are a year; daily rates are converted at 365 days.</p>
     </section>
     <section class="panel" aria-labelledby="hc-all">
       <h2 id="hc-all">Every plan, fee by fee</h2>
       <p class="sub">As each broker words it. “Not listed” means the charges page does not mention the fee, not that it is free.</p>
       <div class="table-scroll"><table class="ex-t gt hc-t">
-        <thead><tr><th scope="col">Broker</th>${EXTRA_ROWS.map(([, l]) => `<th scope="col">${esc(l)}</th>`).join('')}</tr></thead>
+        <thead><tr><th scope="col">Broker</th><th scope="col">DP charge per sell</th><th scope="col">Demat AMC</th>${EXTRA_ROWS.map(([, l]) => `<th scope="col">${esc(l)}</th>`).join('')}</tr></thead>
         <tbody>
           ${rows}
         </tbody>
@@ -1909,7 +1971,7 @@ function hiddenChargesPage() {
       <h2 id="hc-more">Compare the brokerage too</h2>
       <ul class="cmp-links"><li><a href="${root}">Brokerage calculator</a></li>${CHEAP.map((c) => `<li><a href="${root}${cheapUrl(c)}">Cheapest for ${esc(c.tile)}</a></li>`).join('')}<li><a href="${root}compare/">Compare brokers</a></li><li><a href="${root}switch/">Switch savings calculator</a></li></ul>
     </section>`;
-  return guidePage({ title: fitTitle(`Hidden Broker Charges in India Compared (${YEAR})`), desc: `Call & trade, auto square-off, pledge, MTF interest and late-payment charges at ${BROKERS.length} Indian broker plans, from each broker’s own charges page.`, canonical: url, root, body,
+  return guidePage({ title: fitTitle(`Hidden Broker Charges in India Compared (${YEAR})`), desc: `DP charges, demat AMC, call & trade, auto square-off, pledge and MTF interest at ${BROKERS.length} Indian broker plans, from each broker’s own charges page.`, canonical: url, root, body,
     crumbs: [['Hidden broker charges', null]], jsonld: [articleLD('Hidden Broker Charges in India Compared', url, '2026-12-30', latestDate('2026-12-30', istDate(status.ratesUpdatedAt || status.ratesCheckedAt || new Date().toISOString()))), crumbsLD([['Hidden broker charges', url]]), faqLD(qa)] });
 }
 

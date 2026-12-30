@@ -1034,7 +1034,7 @@ html { scroll-padding-top: 76px; }
 .hc-sum { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .hc-sum dd b { display: block; font-family: var(--f-hud); font-size: 1.15rem; }
 .hc-sum dd small { display: block; color: var(--dim); font-size: 0.78rem; margin-top: 2px; }
-.ex-t.gt.hc-t { min-width: 1080px; font-size: 0.8rem; }
+.ex-t.gt.hc-t { min-width: 1280px; font-size: 0.8rem; }
 .hc-t tbody th { position: sticky; left: 0; z-index: 1; background: var(--hull-solid); }
 .hc-t tbody th { font-size: 0.95rem; min-width: 9em; }
 .hc-t tbody th small a { color: var(--dim); }
@@ -1050,4 +1050,4 @@ html { scroll-padding-top: 76px; }
   .oc-t td.nc { display: none; }
   .oc-t td:nth-child(3):not(.nc)::before { content: "\2192\00a0"; }
 }
-@media (max-width: 720px) { .ex-t.gt.hc-t { min-width: 900px; } .hc-t tbody th { min-width: 7.5em; } }
+@media (max-width: 720px) { .ex-t.gt.hc-t { min-width: 1080px; } .hc-t tbody th { min-width: 7.5em; } }
