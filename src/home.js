@@ -24,27 +24,35 @@ var DSHome = (function () {
     return '<span class="hm-bar" aria-hidden="true"><i class="b1" style="width:' + (c.brokerSide / max * 100).toFixed(2) + '%"></i><i class="b2" style="width:' + (c.statutory / max * 100).toFixed(2) + '%"></i></span>';
   }
 
-  /* S: { qty, type: 'del'|'intra', side: 'both'|'buy'|'sell', mine, all }, x: stock row, d: { BROKERS, compute, closeShort } */
+  /* futures and options: priced on contract value (or premium) per lot, not on a stock price */
+  var DERIV = { fut: 'futures', opt: 'options', mfut: 'commodity futures', mopt: 'commodity options', cfut: 'currency futures', copt: 'currency options' };
+  var PREM = { opt: 1, mopt: 1, copt: 1 };
+  function lotsTxt(n) { return n.toLocaleString('en-IN') + (n === 1 ? ' lot' : ' lots'); }
+  function taxName(seg) { return seg === 'mfut' || seg === 'mopt' ? 'CTT' : seg === 'cfut' || seg === 'copt' ? '' : 'STT'; }
+
+  /* S: { qty, type: a segment id, val: ₹ per lot and lots (derivatives), side: 'both'|'buy'|'sell', mine, all }, x: stock row, d: { BROKERS, compute, closeShort } */
   function view(S, x, d) {
-    var v = x.p * S.qty, t2t = x.t === 'T2T' || x.t === 'Z', seg = t2t ? 'del' : S.type;
+    var dv = !!DERIV[S.type], v = dv ? S.val * S.lots : x.p * S.qty, t2t = !dv && (x.t === 'T2T' || x.t === 'Z'), seg = t2t ? 'del' : S.type;
     var buy = S.side !== 'sell' ? v : 0, sell = S.side !== 'buy' ? v : 0;
     var sideTxt = S.side === 'buy' ? 'buy' : S.side === 'sell' ? 'sell' : 'buy and sell';
-    var rows = d.BROKERS.map(function (b) { return { b: b, c: d.compute(b, seg, buy, sell, 1, 1) }; }).filter(function (r) { return r.c; });
+    var rows = d.BROKERS.map(function (b) { return { b: b, c: d.compute(b, seg, buy, sell, 1, dv ? S.lots : 1) }; }).filter(function (r) { return r.c; });
     rows.sort(function (a, z) { return a.c.total - z.c.total; });
     var min = rows[0].c.total, worst = rows[rows.length - 1], max = worst.c.total;
     var cheapest = rows.filter(function (r) { return r.c.total - min < 0.005; }), best = rows[0];
-    var what = (seg === 'del' ? 'delivery' : 'intraday') + ', ' + sideTxt;
+    var what = dv ? sideTxt : (seg === 'del' ? 'delivery' : 'intraday') + ', ' + sideTxt;
+    var item = dv ? lotsTxt(S.lots) + ' of ' + DERIV[seg] : S.qty.toLocaleString('en-IN') + ' ' + x.s;
+    var skip = d.BROKERS.length - rows.length;
     var bs = best.c.brokerSide, gv = best.c.statutory;
     var o = { seg: seg, buy: buy, sell: sell, rows: rows, t2t: t2t && S.type === 'intra' };
-    o.ctx = S.qty.toLocaleString('en-IN') + ' × ' + inr(x.p) + ' = ' + inr(v, 0) + (S.side === 'both' ? ' each way' : '') + ' · NSE close ' + d.closeShort;
-    o.ansLab = 'Cheapest for ' + S.qty.toLocaleString('en-IN') + ' ' + x.s + ', ' + what;
+    o.ctx = dv ? lotsTxt(S.lots) + ' × ' + inr(S.val, 0) + ' = ' + inr(v, 0) + (PREM[seg] ? ' premium' : ' contract value') + (S.side === 'both' ? ' each way' : '') : S.qty.toLocaleString('en-IN') + ' × ' + inr(x.p) + ' = ' + inr(v, 0) + (S.side === 'both' ? ' each way' : '') + ' · NSE close ' + d.closeShort;
+    o.ansLab = 'Cheapest for ' + item + ', ' + what;
     o.bestName = esc(join(cheapest.map(function (r) { return fullName(r.b); })));
     o.bestTot = inr(min) + '<small>all in</small>';
     o.s1 = min > 0 ? (bs / min * 100).toFixed(2) : '0'; o.s2 = min > 0 ? (gv / min * 100).toFixed(2) : '0';
     o.splitLabel = inr(bs) + ' to the broker, ' + inr(gv) + ' tax and exchange fees';
     o.k1 = bs < 0.005 ? '<span><b>₹0</b> goes to ' + esc(best.b.name) + ': no brokerage on this trade</span>'
       : '<span><b>' + inr(bs) + '</b> goes to ' + esc(best.b.name) + (seg === 'del' && sell > 0 ? ' (brokerage, GST and DP)' : ' (brokerage and GST)') + '</span>';
-    o.k2 = '<span><b>' + inr(gv) + '</b> is STT, stamp duty and exchange fees, the same at every broker</span>';
+    o.k2 = '<span><b>' + inr(gv) + '</b> is ' + (taxName(seg) ? taxName(seg) + ', stamp duty' : 'stamp duty') + ' and exchange fees, the same at every broker</span>';
     o.worst = 'The priciest plan, ' + esc(fullName(worst.b)) + ', charges <b>' + inr(max) + '</b> for the same trade: ' + inr(max - min) + ' more.';
     var agg = cheapest.filter(function (r) { return r.b.src === 'agg'; });
     o.cav = agg.length ? esc(join(agg.map(function (r) { return r.b.name; }))) + ' rates come from comparison sites, not the broker’s own page. Confirm before you open an account.' : '';
@@ -52,9 +60,10 @@ var DSHome = (function () {
       return '<li class="' + (r.b.id === S.mine ? 'me' : '') + '"><span class="hm-r">' + (i + 1) + '</span><span class="hm-n">' + esc(fullName(r.b)) + '</span>' + bar(r.c, max) + '<span class="hm-t">' + inr(r.c.total) + '</span></li>';
     }).join('');
     var mi = -1; rows.forEach(function (r, i) { if (mi < 0 && r.b.id === S.mine) mi = i; });
-    o.mineOut = mi < 0 ? '' : rows[mi].c.total - min < 0.005 ? '<b>' + esc(fullName(rows[mi].b)) + '</b> is the cheapest for this trade. Nothing to save here.'
+    var mb = S.mine && mi < 0 ? d.BROKERS.filter(function (b) { return b.id === S.mine; })[0] : null;
+    o.mineOut = mb ? '<b>' + esc(fullName(mb)) + '</b> ' + ((mb.unl || []).indexOf(seg) >= 0 ? 'doesn’t publish a rate for ' : 'doesn’t offer ') + (DERIV[seg] || 'this trade') + '.' : mi < 0 ? '' : rows[mi].c.total - min < 0.005 ? '<b>' + esc(fullName(rows[mi].b)) + '</b> is the cheapest for this trade. Nothing to save here.'
       : 'At <b>' + esc(fullName(rows[mi].b)) + '</b> you’d pay <b>' + inr(rows[mi].c.total) + '</b>, ' + ord(mi + 1) + ' of ' + rows.length + '. That’s <b style="color:var(--lock)">' + inr(rows[mi].c.total - min) + ' more</b> than the cheapest on this trade.';
-    o.plansSub = S.qty.toLocaleString('en-IN') + ' ' + x.s + ', ' + what + '. Tap a plan for the full breakdown and the small print.';
+    o.plansSub = item + ', ' + what + '. Tap a plan for the full breakdown and the small print.' + (skip ? ' ' + skip + (skip === 1 ? ' plan is' : ' plans are') + ' left out: no ' + DERIV[seg] + ', or no published rate.' : '');
     o.plist = (S.all ? rows : rows.slice(0, 10)).map(function (r, i) {
       var c = r.c, b = r.b, top = c.total - min < 0.005;
       return '<li class="' + (top ? 'top' : '') + (b.id === S.mine ? ' me' : '') + '"><details data-id="' + esc(b.id) + '"><summary><span class="hm-r">' + (i + 1) + '</span>' +
@@ -62,6 +71,7 @@ var DSHome = (function () {
         '<span class="hm-pc">' + esc(ruleText(b.r[seg])) + '<small>brokerage</small></span>' + bar(c, max) +
         '<span class="hm-pt"><b>' + inr(c.total) + '</b><small>' + (top ? 'cheapest' : '+' + inr(c.total - min)) + '</small></span><span class="hm-chev" aria-hidden="true">▶</span></summary></details></li>';
     }).join('');
+    o.count = rows.length;
     o.more = S.all ? 'Show the top 10 only' : 'Show all ' + rows.length + ' plans';
     return o;
   }
@@ -71,12 +81,12 @@ var DSHome = (function () {
     return '<div class="hm-bd"><table><tbody>' +
       tr('Paid to ' + esc(b.name), '', 'g') + tr('Brokerage (' + esc(ruleText(b.r[seg])) + ')', inr(c.brok)) + tr('GST on brokerage (18%)', inr(c.gstBrok)) +
       (seg === 'del' && sell > 0 ? tr('DP charge on the sell', c.dpMissing ? 'not published' : inr(c.dp)) : '') +
-      tr('Government and exchange', '', 'g') + tr('STT', inr(c.stt)) + tr('Exchange and SEBI fees', inr(c.txn)) + tr('GST on exchange fees', inr(c.gstOther)) + tr('Stamp duty', inr(c.stamp)) +
+      tr('Government and exchange', '', 'g') + (taxName(seg) ? tr(taxName(seg), inr(c.stt)) : '') + tr('Exchange and SEBI fees', inr(c.txn)) + tr('GST on exchange fees', inr(c.gstOther)) + tr('Stamp duty', inr(c.stamp)) +
       tr('Total you pay', inr(c.total), 'tt') + '</tbody></table>' +
       '<div><h3>Watch out for</h3><ul>' + (b.notes || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul><p style="margin-top:10px">AMC: ' + esc(b.amc || 'not published') +
       ' · <a href="' + root + 'brokers/' + slugify(b.name) + '/">' + esc(b.name) + ' charges page</a></p></div></div>';
   }
-  return { view: view, breakdown: breakdown, esc: esc, inr: inr, fullName: fullName };
+  return { DERIV: DERIV, PREM: PREM, view: view, breakdown: breakdown, esc: esc, inr: inr, fullName: fullName };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DSHome;
 
@@ -97,19 +107,32 @@ if (typeof document !== 'undefined') (function () {
   var S = { sym: 'HDFCBANK', qty: 250, type: 'del', side: 'both', mine: load('ds-mine') || '', all: false };
   if (saved.s) S.sym = saved.s;
   if (saved.q > 0) S.qty = Math.min(1e7, Math.floor(saved.q));
-  if (saved.t === 'del' || saved.t === 'intra') S.type = saved.t;
+  if (saved.t === 'del' || saved.t === 'intra' || H.DERIV[saved.t]) S.type = saved.t;
+  var DV = {};
+  Object.keys(H.DERIV).forEach(function (k) { var z = (saved.dv || {})[k] || {}; DV[k] = { v: z.v > 0 ? +z.v : REF[k], l: z.l >= 1 ? Math.min(1e4, Math.floor(z.l)) : 1 }; });
   if (saved.side === 'both' || saved.side === 'buy' || saved.side === 'sell') S.side = saved.side;
   var pendingSym = BY[S.sym] ? null : S.sym;
   if (!BY[S.sym]) S.sym = BY.HDFCBANK ? 'HDFCBANK' : STOCKS[0].s;
-  function persist() { store('brc-stock', { s: S.sym, q: S.qty, t: S.type, side: S.side }); store('ds-mine', S.mine); }
+  function persist() { store('brc-stock', { s: S.sym, q: S.qty, t: S.type, side: S.side, dv: DV }); store('ds-mine', S.mine); }
 
   var inp = $('stk'), lb = $('stkList'), qty = $('qty'), hits = [], act = -1, CUR = null;
   function render() {
+    var dv = DV[S.type]; if (dv) { S.val = dv.v; S.lots = dv.l; }
     var x = BY[S.sym], o = H.view(S, x, { BROKERS: BROKERS, compute: compute, closeShort: closeShort(STOCK_ISO) });
     CUR = o;
     inp.placeholder = x.s + ' · ' + x.n;
     if (document.activeElement !== qty) qty.value = S.qty;
-    $('tDel').setAttribute('aria-pressed', String(o.seg === 'del')); $('tIntra').setAttribute('aria-pressed', String(o.seg === 'intra'));
+    var grp = o.seg.charAt(0) === 'm' || o.seg.charAt(0) === 'c' ? o.seg.charAt(0) + 'fut' : o.seg, sub = grp === 'mfut' || grp === 'cfut';
+    $('types').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === grp)); });
+    $('kind').hidden = !sub;
+    $('kind').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(o.seg.slice(1) === b.getAttribute('data-k'))); });
+    document.querySelectorAll('.hm-eq').forEach(function (e) { e.hidden = !!dv; }); document.querySelectorAll('.hm-dv').forEach(function (e) { e.hidden = !dv; });
+    if (dv) {
+      $('dvalL').textContent = (H.PREM[o.seg] ? 'Premium' : 'Contract value') + ' per lot (₹)';
+      if (document.activeElement !== $('dval')) $('dval').value = dv.v;
+      if (document.activeElement !== $('dlots')) $('dlots').value = dv.l;
+    }
+    $('plans-h').textContent = (o.count === BROKERS.length ? 'All ' : '') + o.count + ' plans for this trade';
     $('side').value = S.side; $('mine').value = S.mine;
     $('pop').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-s') === x.s)); });
     $('t2t').hidden = !o.t2t; $('t2t').textContent = x.s + ' trades in the trade-to-trade segment, so intraday isn’t allowed. Showing delivery.';
@@ -152,12 +175,18 @@ if (typeof document !== 'undefined') (function () {
   $('qp').addEventListener('click', function () { step(1); });
   qty.addEventListener('input', function () { var n = Math.floor(+qty.value); if (n >= 1) { S.qty = Math.min(n, 1e7); change(); } });
   qty.addEventListener('blur', function () { qty.value = S.qty; });
-  $('tDel').addEventListener('click', function () { S.type = 'del'; change(); });
-  $('tIntra').addEventListener('click', function () { S.type = 'intra'; change(); });
+  $('types').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.type = b.getAttribute('data-t'); change(); } });
+  $('kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.type = S.type.charAt(0) + b.getAttribute('data-k'); change(); } });
+  $('dval').addEventListener('input', function () { var n = +this.value; if (n > 0 && DV[S.type]) { DV[S.type].v = Math.min(n, 1e10); change(); } });
+  $('dlots').addEventListener('input', function () { var n = Math.floor(+this.value); if (n >= 1 && DV[S.type]) { DV[S.type].l = Math.min(n, 1e4); change(); } });
+  $('dval').addEventListener('blur', render); $('dlots').addEventListener('blur', render);
+  function lot(n) { var z = DV[S.type]; if (z) { z.l = Math.min(1e4, Math.max(1, z.l + n)); change(); } }
+  $('lm').addEventListener('click', function () { lot(-1); });
+  $('lp').addEventListener('click', function () { lot(1); });
   $('side').addEventListener('change', function (e) { S.side = e.target.value; change(); });
   $('mine').addEventListener('change', function (e) { S.mine = e.target.value; change(); });
   $('moreB').addEventListener('click', function () { S.all = !S.all; render(); if (!S.all) $('plans').scrollIntoView(); });
-  $('jobCalc').addEventListener('click', function () { setTimeout(function () { inp.focus({ preventScroll: true }); }, 350); });
+  $('jobCalc').addEventListener('click', function () { setTimeout(function () { (DV[S.type] ? $('dval') : inp).focus({ preventScroll: true }); }, 350); });
 
   /* a plan's breakdown is drawn when it is opened */
   $('plist').addEventListener('toggle', function (e) {
