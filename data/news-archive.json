@@ -46,6 +46,17 @@
    "addedAt": "2026-12-31T05:11:14Z"
   },
   {
+   "id": "2026-12-30-upstox-api-order-brokerage-extended",
+   "d": "2026-12-30",
+   "who": "Upstox",
+   "tag": "Pricing",
+   "title": "Upstox keeps API order brokerage at ₹10 until 31 March 2027",
+   "body": "The ₹10 per order rate on Upstox APIs was due to end on 31 December 2026 and now runs to 31 March 2027, with no opt-in. It covers Indian market orders sent through the API, not GTT orders or manual app and web trades. Taxes are extra.",
+   "srcName": "Upstox Community",
+   "srcUrl": "https://community.upstox.com/t/upstox-api-orders-stay-at-10-each-in-2027/19773",
+   "addedAt": "2026-12-31T23:13:21Z"
+  },
+  {
    "id": "2026-12-30-zerodha-quarterly-settlement-january",
    "d": "2026-12-30",
    "who": "Zerodha",
