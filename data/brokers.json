@@ -1,6 +1,6 @@
 {
  "updatedAt": "2026-12-30T07:43:50Z",
- "checkedAt": "2026-12-30T06:11:58Z",
+ "checkedAt": "2026-12-31T03:11:49Z",
  "note": "Rule types: z=free, f=flat Rs a per order, l=lower of Rs a or p (fraction) of order value (mn=true adds Rs 5 minimum), p=p fraction of value (min=optional Rs minimum per order), lot=Rs a per lot (p=optional fraction of premium, whichever is higher). Segments: del,intra,fut,opt,cfut,copt,mfut,mopt; null = not offered. unl = segments the broker offers but does not publish a rate for. extra = charges outside brokerage as the broker words them (open, callTrade, sqoff, pledge, mtf, dpc; null = not listed), with src and checked date.",
  "list": [
   {
