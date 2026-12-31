@@ -26,12 +26,20 @@
         <div class="hm-fld hm-eq"><label for="qty">Shares</label>
           <div class="hm-step"><button type="button" id="qm" aria-label="Fewer shares">−</button><input id="qty" type="number" min="1" step="1" inputmode="numeric" value="{{QTY}}"><button type="button" id="qp" aria-label="More shares">+</button></div>
         </div>
+        <div class="hm-fld hm-ct" hidden><label for="ctr" id="ctrL">Contract</label>
+          <div class="hm-combo"><input id="ctr" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ctrList" spellcheck="false"><ul id="ctrList" role="listbox" aria-label="Matching contracts" hidden></ul></div>
+        </div>
+        <div class="hm-fld hm-ct" hidden><label for="exp">Expiry</label><select class="hm-sel" id="exp"></select></div>
+        <div class="hm-fld hm-op" hidden><label for="strike">Strike</label><select class="hm-sel" id="strike"></select></div>
+        <div class="hm-fld hm-op" hidden><span class="hm-lbl" id="cpL">Call or put</span><div class="hm-seg" id="cp" role="group" aria-labelledby="cpL"><button type="button" data-c="CE" aria-pressed="true">Call</button><button type="button" data-c="PE" aria-pressed="false">Put</button></div></div>
+        <div class="hm-fld hm-ct" hidden><label for="cpx" id="cpxL">Price (₹)</label><div class="hm-combo"><input id="cpx" type="number" min="0" step="any" inputmode="decimal"></div></div>
         <div class="hm-fld hm-dv" hidden><label for="dval" id="dvalL">Contract value per lot (₹)</label><div class="hm-combo"><input id="dval" type="number" min="1" step="any" inputmode="decimal"></div></div>
-        <div class="hm-fld hm-dv" hidden><label for="dlots">Lots</label>
+        <div class="hm-fld hm-lt" hidden><label for="dlots">Lots</label>
           <div class="hm-step"><button type="button" id="lm" aria-label="Fewer lots">−</button><input id="dlots" type="number" min="1" step="1" inputmode="numeric" value="1"><button type="button" id="lp" aria-label="More lots">+</button></div>
         </div>
       </div>
       <div class="hm-pop hm-eq" id="pop" aria-label="Popular stocks">{{POP}}</div>
+      <div class="hm-pop hm-ct" id="cpop" aria-label="Popular contracts" hidden></div>
       <div class="hm-ctx"><p id="ctx">{{CTX}}</p><label for="side">Count <select id="side"><option value="both">buy and sell</option><option value="buy">buy only</option><option value="sell">sell only</option></select></label></div>
       <p class="hm-note" id="t2t" hidden></p>
       <div class="hm-ans" aria-live="polite">
@@ -116,7 +124,7 @@
   </details>
 
   <footer>
-    <p>Stock list and closing prices: NSE bhavcopy for <span id="footDate">{{PRICES_DATE}}</span> (<span id="footCount">{{STOCK_COUNT}}</span> listed stocks and ETFs). Prices are end-of-day closes and refresh each trading day; broker rates are re-checked daily and news hourly. Brokers change rate cards often and some plans are only for new accounts. Your contract note is the final word. DalalScope compares published prices; it is not investment advice.</p>
+    <p>Stock list and closing prices: NSE bhavcopy for <span id="footDate">{{PRICES_DATE}}</span> (<span id="footCount">{{STOCK_COUNT}}</span> listed stocks and ETFs). Prices are end-of-day closes and refresh each trading day; F&amp;O and currency contracts come from NSE and BSE end-of-day files, and MCX contracts from the public symbol list FYERS publishes. Broker rates are re-checked daily and news hourly. Brokers change rate cards often and some plans are only for new accounts. Your contract note is the final word. DalalScope compares published prices; it is not investment advice.</p>
     <ul class="foot-site">{{SITE_LINKS}}</ul>
     <nav aria-label="Broker charges"><p class="foot-h">Brokerage charges by broker</p><ul class="foot-brokers">{{BROKER_LINKS}}</ul></nav>
     <p class="foot-h">Official rate cards</p>

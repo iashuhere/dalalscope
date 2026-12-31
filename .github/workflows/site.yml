@@ -35,14 +35,24 @@ jobs:
       - name: Refresh NSE closing prices
         if: github.event_name != 'push'
         run: python scripts/build_prices.py
+      - name: Refresh F&O, currency and commodity contracts
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python scripts/build_contracts.py
       - name: Commit new prices
         id: prices
         if: github.event_name != 'push'
         run: |
           git config user.name "rate-card-bot"
           git config user.email "rate-card-bot@users.noreply.github.com"
+          git add data/contracts.json
+          git diff --cached --quiet || git commit -q -m "contracts: refresh F&O, currency and commodity list"
           git add data/prices.json data/prices-meta.json
-          if git diff --cached --quiet; then echo "No price change"; exit 0; fi
+          if git diff --cached --quiet; then
+            echo "No price change"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+            exit 0
+          fi
           git commit -m "prices: NSE close $(python -c "import json;print(json.load(open('data/prices-meta.json'))['date'])")"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           echo "changed=data/prices.json" >> "$GITHUB_OUTPUT"

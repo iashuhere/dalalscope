@@ -40,11 +40,12 @@ var DSHome = (function () {
     var min = rows[0].c.total, worst = rows[rows.length - 1], max = worst.c.total;
     var cheapest = rows.filter(function (r) { return r.c.total - min < 0.005; }), best = rows[0];
     var what = dv ? sideTxt : (seg === 'del' ? 'delivery' : 'intraday') + ', ' + sideTxt;
-    var item = dv ? lotsTxt(S.lots) + ' of ' + DERIV[seg] : S.qty.toLocaleString('en-IN') + ' ' + x.s;
+    var item = dv ? lotsTxt(S.lots) + ' of ' + (S.ct ? S.ct.label : DERIV[seg]) : S.qty.toLocaleString('en-IN') + ' ' + x.s;
     var skip = d.BROKERS.length - rows.length;
     var bs = best.c.brokerSide, gv = best.c.statutory;
     var o = { seg: seg, buy: buy, sell: sell, rows: rows, t2t: t2t && S.type === 'intra' };
-    o.ctx = dv ? lotsTxt(S.lots) + ' × ' + inr(S.val, 0) + ' = ' + inr(v, 0) + (PREM[seg] ? ' premium' : ' contract value') + (S.side === 'both' ? ' each way' : '') : S.qty.toLocaleString('en-IN') + ' × ' + inr(x.p) + ' = ' + inr(v, 0) + (S.side === 'both' ? ' each way' : '') + ' · NSE close ' + d.closeShort;
+    o.ctx = dv && S.ct ? S.ct.lot.toLocaleString('en-IN') + ' a lot × ' + (S.lots > 1 ? lotsTxt(S.lots) + ' × ' : '') + '₹' + S.ct.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' = ' + inr(v, 0) + (PREM[seg] ? ' premium' : ' contract value') + (S.side === 'both' ? ' each way' : '') + ' · ' + S.ct.src
+      : dv ? lotsTxt(S.lots) + ' × ' + inr(S.val, 0) + ' = ' + inr(v, 0) + (PREM[seg] ? ' premium' : ' contract value') + (S.side === 'both' ? ' each way' : '') : S.qty.toLocaleString('en-IN') + ' × ' + inr(x.p) + ' = ' + inr(v, 0) + (S.side === 'both' ? ' each way' : '') + ' · NSE close ' + d.closeShort;
     o.ansLab = 'Cheapest for ' + item + ', ' + what;
     o.bestName = esc(join(cheapest.map(function (r) { return fullName(r.b); })));
     o.bestTot = inr(min) + '<small>all in</small>';
@@ -113,11 +114,61 @@ if (typeof document !== 'undefined') (function () {
   if (saved.side === 'both' || saved.side === 'buy' || saved.side === 'sell') S.side = saved.side;
   var pendingSym = BY[S.sym] ? null : S.sym;
   if (!BY[S.sym]) S.sym = BY.HDFCBANK ? 'HDFCBANK' : STOCKS[0].s;
-  function persist() { store('brc-stock', { s: S.sym, q: S.qty, t: S.type, side: S.side, dv: DV }); store('ds-mine', S.mine); }
+  function persist() { store('brc-stock', { s: S.sym, q: S.qty, t: S.type, side: S.side, dv: DV, c: SEL }); store('ds-mine', S.mine); }
 
-  var inp = $('stk'), lb = $('stkList'), qty = $('qty'), hits = [], act = -1, CUR = null;
+  /* futures and options contracts: lot sizes and closing prices, loaded the first time they are needed.
+     CT: undefined = not asked for yet, null = could not load (the form then asks for a value per lot) */
+  var CT, ctBusy = null, PX = {};
+  var GRP = { fut: 'fo', opt: 'fo', mfut: 'mcx', mopt: 'mcx', cfut: 'cds', copt: 'cds' };
+  var SEL = { fo: { s: 'NIFTY' }, mcx: { s: 'GOLDM' }, cds: { s: 'USDINR' } };
+  Object.keys(SEL).forEach(function (g) { var z = (saved.c || {})[g]; if (z && typeof z.s === 'string') SEL[g] = { s: z.s, e: z.e, k: +z.k || 0, c: z.c === 'PE' ? 'PE' : 'CE' }; });
+  var CPOP = { fo: ['NIFTY', 'BANKNIFTY', 'SENSEX', 'FINNIFTY', 'RELIANCE', 'HDFCBANK'], mcx: ['GOLD', 'GOLDM', 'SILVER', 'SILVERM', 'CRUDEOIL', 'NATURALGAS'], cds: ['USDINR', 'EURINR', 'GBPINR', 'JPYINR'] };
+  function loadCT() {
+    if (ctBusy) return ctBusy;
+    var ac = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ac) setTimeout(function () { ac.abort(); }, 12000);
+    var bust = STOCK_ISO + '-' + new Date().toISOString().slice(0, 13);
+    ctBusy = fetch(ROOT + 'data/contracts.json?t=' + bust, ac ? { signal: ac.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { CT = d && d.fo ? d : null; }).catch(function () { CT = null; });
+    return ctBusy;
+  }
+  var dt = new Date(), TODAY = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+  function live(list) { return (list || []).filter(function (z) { return z[0] >= TODAY; }); }
+  function expTxt(iso) { var p = iso.split('-'); return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
+  function legs(txt, c) { return txt.split('|').map(function (z) { var q = z.split(':'); return { k: +q[0], p: +q[c === 'PE' ? 2 : 1] }; }).filter(function (z) { return z.p > 0; }); }
+  function pool(type) { var g = CT && CT[GRP[type]]; return g ? g.list.filter(function (x) { return live(H.PREM[type] ? x.o : x.f).length; }) : []; }
+  /* the chosen contract, with anything missing or expired replaced by the nearest sensible choice */
+  function contract(type) {
+    var g = GRP[type], L = pool(type), z = SEL[g], prem = !!H.PREM[type]; if (!L.length) return null;
+    var pick = function (s) { return L.filter(function (x) { return x.s === s; })[0]; };
+    var x = pick(z.s) || pick(CPOP[g][0]) || L[0], ex = live(prem ? x.o : x.f);
+    var e = ex.filter(function (q) { return q[0] === z.e; })[0] || ex[0];
+    var o = { x: x, exps: ex.map(function (q) { return q[0]; }), e: e[0], lot: e[1], c: z.c === 'PE' ? 'PE' : 'CE' };
+    if (prem) {
+      o.ks = legs(e[2], o.c); if (!o.ks.length) { o.c = o.c === 'CE' ? 'PE' : 'CE'; o.ks = legs(e[2], o.c); }
+      if (!o.ks.length) return null;
+      var ref = x.x === 'MCX' ? (x.f.filter(function (q) { return q[0] >= e[0]; })[0] || x.f[0])[2] : x.u;
+      o.atm = o.ks.reduce(function (a, b) { return Math.abs(b.k - ref) < Math.abs(a.k - ref) ? b : a; });
+      var k = o.ks.filter(function (q) { return q.k === z.k; })[0] || o.atm; o.k = k.k; o.close = k.p;
+    } else o.close = e[2];
+    o.key = [type, x.s, o.e, prem ? o.k + o.c : ''].join('|');
+    o.price = PX[o.key] || o.close;
+    o.label = x.s + (prem ? ' ' + o.k.toLocaleString('en-IN') + (o.c === 'CE' ? ' call' : ' put') : ' futures') + ' (' + expTxt(o.e).replace(/ \d{4}$/, '') + ')';
+    o.src = PX[o.key] ? 'your price' : x.x === 'MCX' ? 'MCX previous close' : x.x + ' close ' + closeShort(CT[g].date);
+    return o;
+  }
+  function choice(ch) { var g = GRP[S.type], c = contract(S.type), z = { s: c.x.s, e: c.e, k: c.k, c: c.c }; for (var i in ch) z[i] = ch[i]; SEL[g] = z; change(); }
+  function opts(el, list, val) { var h = list.map(function (z) { return '<option value="' + esc(z[0]) + '">' + esc(z[1]) + '</option>'; }).join(''); if (el._h !== h) { el.innerHTML = h; el._h = h; } el.value = val; }
+
+  var inp = $('stk'), qty = $('qty'), CUR = null;
   function render() {
-    var dv = DV[S.type]; if (dv) { S.val = dv.v; S.lots = dv.l; }
+    var dv = DV[S.type], ct = null;
+    if (dv && CT === undefined) { /* keep the last answer on screen until the contract list arrives */
+      var want = /^[mc]/.test(S.type) ? S.type.charAt(0) + 'fut' : S.type;
+      $('types').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === want)); });
+      $('ansLab').textContent = 'Loading contracts…'; loadCT().then(render); return;
+    }
+    if (dv) { ct = contract(S.type); S.val = ct ? ct.lot * ct.price : dv.v; S.lots = dv.l; }
+    S.ct = ct;
     var x = BY[S.sym], o = H.view(S, x, { BROKERS: BROKERS, compute: compute, closeShort: closeShort(STOCK_ISO) });
     CUR = o;
     inp.placeholder = x.s + ' · ' + x.n;
@@ -126,7 +177,22 @@ if (typeof document !== 'undefined') (function () {
     $('types').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === grp)); });
     $('kind').hidden = !sub;
     $('kind').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(o.seg.slice(1) === b.getAttribute('data-k'))); });
-    document.querySelectorAll('.hm-eq').forEach(function (e) { e.hidden = !!dv; }); document.querySelectorAll('.hm-dv').forEach(function (e) { e.hidden = !dv; });
+    document.querySelectorAll('.hm-eq').forEach(function (e) { e.hidden = !!dv; }); [['.hm-ct', !!ct], ['.hm-op', !!ct && !!H.PREM[S.type]], ['.hm-dv', !!dv && !ct], ['.hm-lt', !!dv]].forEach(function (z) { document.querySelectorAll(z[0]).forEach(function (e) { e.hidden = !z[1]; }); });
+    if (ct) {
+      var g = GRP[S.type], L = pool(S.type);
+      $('ctrL').textContent = g === 'fo' ? 'Index or stock' : g === 'mcx' ? 'Commodity' : 'Currency pair';
+      $('ctr').placeholder = ct.x.s + ' · ' + ct.x.n;
+      opts($('exp'), ct.exps.map(function (e) { return [e, expTxt(e)]; }), ct.e);
+      if (ct.ks) {
+        opts($('strike'), ct.ks.map(function (q) { return [q.k, q.k.toLocaleString('en-IN', { maximumFractionDigits: 4 }) + (q === ct.atm ? ' (ATM)' : '')]; }), ct.k);
+        $('cp').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-c') === ct.c)); });
+      }
+      $('cpxL').textContent = (ct.ks ? 'Premium' : 'Price') + ' (₹)';
+      if (document.activeElement !== $('cpx')) $('cpx').value = ct.price;
+      /* rewrite only on a real change: a redraw between press and release would swallow the tap */
+      var ph = CPOP[g].filter(function (s) { return L.some(function (x) { return x.s === s; }); }).map(function (s) { return '<button type="button" data-s="' + esc(s) + '" aria-pressed="' + (s === ct.x.s) + '">' + esc(s) + '</button>'; }).join('');
+      if ($('cpop')._h !== ph) { $('cpop').innerHTML = ph; $('cpop')._h = ph; }
+    }
     if (dv) {
       $('dvalL').textContent = (H.PREM[o.seg] ? 'Premium' : 'Contract value') + ' per lot (₹)';
       if (document.activeElement !== $('dval')) $('dval').value = dv.v;
@@ -135,7 +201,8 @@ if (typeof document !== 'undefined') (function () {
     $('plans-h').textContent = (o.count === BROKERS.length ? 'All ' : '') + o.count + ' plans for this trade';
     $('side').value = S.side; $('mine').value = S.mine;
     $('pop').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-s') === x.s)); });
-    $('t2t').hidden = !o.t2t; $('t2t').textContent = x.s + ' trades in the trade-to-trade segment, so intraday isn’t allowed. Showing delivery.';
+    var bse = ct && ct.x.x === 'BSE';
+    $('t2t').hidden = !o.t2t && !bse; $('t2t').textContent = bse ? ct.x.s + ' trades on BSE. Its exchange fee is worked out at NSE’s rate here, so the tax part can be slightly off. The ranking isn’t affected.' : x.s + ' trades in the trade-to-trade segment, so intraday isn’t allowed. Showing delivery.';
     $('ctx').textContent = o.ctx;
     $('ansLab').textContent = o.ansLab; $('bestName').innerHTML = o.bestName; $('bestTot').innerHTML = o.bestTot;
     $('s1').style.width = o.s1 + '%'; $('s2').style.width = o.s2 + '%'; $('split').setAttribute('aria-label', o.splitLabel);
@@ -147,27 +214,47 @@ if (typeof document !== 'undefined') (function () {
   }
   function change() { persist(); render(); }
 
-  /* stock search across every NSE stock */
-  function openList() {
-    var q = inp.value.trim();
-    if (!q) { closeList(); return; }
-    hits = searchStocks(STOCKS, q, 8); act = hits.length ? 0 : -1;
-    lb.innerHTML = hits.length ? hits.map(function (x, i) { return '<li role="option" id="o' + i + '" aria-selected="' + (i === act) + '" data-i="' + i + '"><b>' + esc(x.s) + '</b><small>' + esc(x.n) + '</small></li>'; }).join('')
-      : '<li role="option" aria-disabled="true"><small>' + (STOCK_PARTIAL ? 'Loading the full stock list…' : 'No NSE stock matches that') + '</small></li>';
-    lb.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  /* a search box with a list under it, used for stocks and for contracts */
+  function combo(inp, lb, find, none, pick) {
+    var hits = [], act = -1;
+    function open() {
+      hits = find(inp.value.trim()); if (!hits) { close(); return; }
+      act = hits.length ? 0 : -1;
+      lb.innerHTML = hits.length ? hits.map(function (x, i) { return '<li role="option" id="' + lb.id + i + '" aria-selected="' + (i === act) + '" data-i="' + i + '"><b>' + esc(x.s) + '</b><small>' + esc(x.n) + '</small></li>'; }).join('')
+        : '<li role="option" aria-disabled="true"><small>' + none() + '</small></li>';
+      lb.hidden = false; lb.scrollTop = 0; inp.setAttribute('aria-expanded', 'true');
+    }
+    function close() { lb.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); act = -1; }
+    function mark() { lb.querySelectorAll('li[data-i]').forEach(function (li) { var on = +li.getAttribute('data-i') === act; li.setAttribute('aria-selected', String(on)); if (on) { if (li.offsetTop < lb.scrollTop) lb.scrollTop = li.offsetTop; else if (li.offsetTop + li.offsetHeight > lb.scrollTop + lb.clientHeight) lb.scrollTop = li.offsetTop + li.offsetHeight - lb.clientHeight; } }); if (act >= 0) inp.setAttribute('aria-activedescendant', lb.id + act); }
+    function choose(x) { inp.value = ''; close(); pick(x); }
+    inp.addEventListener('input', open);
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (lb.hidden) open(); else if (hits.length) { act = (act + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; mark(); } e.preventDefault(); }
+      else if (e.key === 'Enter') { if (act >= 0 && hits[act]) choose(hits[act]); e.preventDefault(); }
+      else if (e.key === 'Escape') close();
+    });
+    lb.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    lb.addEventListener('click', function (e) { var li = e.target.closest('li[data-i]'); if (li) choose(hits[+li.getAttribute('data-i')]); });
+    inp.addEventListener('blur', function () { setTimeout(close, 150); });
+    return open;
   }
-  function closeList() { lb.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); act = -1; }
-  function mark() { lb.querySelectorAll('li[data-i]').forEach(function (li) { li.setAttribute('aria-selected', String(+li.getAttribute('data-i') === act)); }); if (act >= 0) inp.setAttribute('aria-activedescendant', 'o' + act); }
-  function choose(x) { S.sym = x.s; pendingSym = null; inp.value = ''; closeList(); change(); }
-  inp.addEventListener('input', openList);
-  inp.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown' && hits.length) { act = (act + 1) % hits.length; mark(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp' && hits.length) { act = (act - 1 + hits.length) % hits.length; mark(); e.preventDefault(); }
-    else if (e.key === 'Enter') { if (act >= 0 && hits[act]) choose(hits[act]); e.preventDefault(); }
-    else if (e.key === 'Escape') closeList();
-  });
-  lb.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choose(hits[+li.getAttribute('data-i')]); } });
-  inp.addEventListener('blur', function () { setTimeout(closeList, 150); });
+  /* stock search across every NSE stock */
+  var openList = combo(inp, $('stkList'), function (q) { return q ? searchStocks(STOCKS, q, 8) : null; }, function () { return STOCK_PARTIAL ? 'Loading the full stock list…' : 'No NSE stock matches that'; },
+    function (x) { S.sym = x.s; pendingSym = null; change(); });
+  /* contracts: the whole list opens on focus, typing narrows it */
+  var openCt = combo($('ctr'), $('ctrList'), function (q) {
+    var L = pool(S.type), n = q.toLowerCase().replace(/[^a-z0-9&]/g, ''); if (!n) return L;
+    var score = function (x) { var s = x.s.toLowerCase(), m = x.n.toLowerCase().replace(/[^a-z0-9&]/g, ''); return s === n ? 0 : s.indexOf(n) === 0 ? 1 : m.indexOf(n) === 0 ? 2 : s.indexOf(n) > 0 ? 3 : m.indexOf(n) > 0 ? 4 : 9; };
+    return L.map(function (x, i) { return { x: x, r: score(x), i: i }; }).filter(function (z) { return z.r < 9; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (z) { return z.x; });
+  }, function () { return 'No contract matches that'; }, function (x) { choice({ s: x.s, e: '', k: 0 }); });
+  $('ctr').addEventListener('focus', openCt); $('ctr').addEventListener('click', openCt);
+  $('cpop').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) choice({ s: b.getAttribute('data-s'), e: '', k: 0 }); });
+  $('exp').addEventListener('change', function () { choice({ e: this.value }); });
+  $('strike').addEventListener('change', function () { choice({ k: +this.value }); });
+  $('cp').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) choice({ c: b.getAttribute('data-c') }); });
+  $('cpx').addEventListener('input', function () { var c = contract(S.type), n = +this.value; if (!c) return; if (n > 0 && n !== c.close) PX[c.key] = Math.min(n, 1e7); else delete PX[c.key]; render(); });
+  $('cpx').addEventListener('blur', render);
+  ['pointerover', 'focusin'].forEach(function (ev) { $('types').addEventListener(ev, loadCT, { once: true }); });
   $('pop').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && BY[b.getAttribute('data-s')]) { S.sym = b.getAttribute('data-s'); pendingSym = null; change(); } });
 
   function step(dir) { var s = S.qty >= 1000 ? 100 : S.qty >= 100 ? 10 : 1; S.qty = Math.max(1, S.qty + dir * s); change(); }
@@ -186,7 +273,7 @@ if (typeof document !== 'undefined') (function () {
   $('side').addEventListener('change', function (e) { S.side = e.target.value; change(); });
   $('mine').addEventListener('change', function (e) { S.mine = e.target.value; change(); });
   $('moreB').addEventListener('click', function () { S.all = !S.all; render(); if (!S.all) $('plans').scrollIntoView(); });
-  $('jobCalc').addEventListener('click', function () { setTimeout(function () { (DV[S.type] ? $('dval') : inp).focus({ preventScroll: true }); }, 350); });
+  $('jobCalc').addEventListener('click', function () { setTimeout(function () { (DV[S.type] ? S.ct ? $('ctr') : $('dval') : inp).focus({ preventScroll: true }); }, 350); });
 
   /* a plan's breakdown is drawn when it is opened */
   $('plist').addEventListener('toggle', function (e) {

@@ -602,6 +602,8 @@ function aboutPage() {
     <section class="panel prose" aria-labelledby="ab-data"><h2 id="ab-data">Where the numbers come from</h2>
       <ul>
         <li><b>Stock prices:</b> NSE’s official end-of-day bhavcopy, refreshed after every trading day. Latest: ${PRICES_DATE}.</li>
+        <li><b>F&amp;O and currency contracts:</b> lot sizes and closing prices from NSE’s end-of-day derivatives files, with SENSEX and BANKEX from BSE’s.</li>
+        <li><b>Commodity contracts:</b> MCX metals and energy, with lot sizes and previous closes from the public symbol list FYERS publishes, because MCX has no plain download. FYERS gets nothing for this and is ranked like every other broker.</li>
         <li><b>Broker rates:</b> each broker’s published charges page, re-checked every day. ${BROKERS.length} plans from ${groups.length} brokers, last checked ${RATES_DATE}.</li>
         <li><b>Taxes and exchange fees:</b> current STT, stamp duty, exchange transaction charges, SEBI fees and GST. <a href="${root}how-we-calculate/">See every rate and formula</a>.</li>
         <li><b>Broker news:</b> checked every hour; each headline is summarised in plain language and links to the original report.</li>
@@ -755,6 +757,7 @@ function methodPage() {
     <section class="panel prose" aria-labelledby="m-up"><h2 id="m-up">How the data stays current</h2>
       <ul>
         <li>Closing prices for every NSE-listed stock are loaded from NSE’s bhavcopy after each trading day.</li>
+        <li>F&amp;O, currency and MCX contracts, their lot sizes and closing prices are refreshed the same way. An option that did not trade that day uses the exchange’s settlement price.</li>
         <li>Every broker plan is re-checked daily against the broker’s official charges page, and a rate only changes when that page states a different number.</li>
         <li>Plans marked “rates from comparison sites” are the exception: their own pages don’t publish full rates.</li>
       </ul></section>

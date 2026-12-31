@@ -1058,3 +1058,8 @@ html { scroll-padding-top: 76px; }
 .hm-q .hm-dv { grid-column: auto; }
 .hm-calc { grid-template-columns: minmax(0, 1fr); }
 .hm-mine { max-width: 100%; } .hm-mine select { min-width: 0; flex: 0 1 auto; }
+.hm-sel { width: 100%; min-height: 46px; padding: 0 10px; border: 1px solid var(--edge-hi); border-radius: 0; background: var(--well); color: var(--ink); font: 400 16px var(--f-body); }
+.hm-seg#cp button { min-height: 44px; }
+.hm-combo input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.hm-combo input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+@media (max-width: 720px) { .hm-ct .hm-combo ul { right: auto; width: calc(200% + 12px); } }
