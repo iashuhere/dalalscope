@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-31-sebi-jhp-securities-order-records-fine",
+   "d": "2026-12-31",
+   "who": "SEBI",
+   "tag": "Penalty",
+   "title": "SEBI fines broker JHP Securities ₹4 lakh over missing client order records",
+   "body": "SEBI found JHP Securities kept no proper record of orders three large clients placed on WhatsApp with its authorised person in 2023, trades that others allegedly front-ran. The 31 December order says a broker is responsible for its authorised person's lapses.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/enforcement/orders/dec-2026/adjudication-order-in-the-matter-of-investigation-into-front-running-by-mr-navnit-gadoya-ms-surbhi-aggarwal-and-mr-sudhanshu-aggarwal-in-respect-of-jhp-securities-private-limited_106590.html",
+   "addedAt": "2026-12-31T17:12:03Z"
+  },
+  {
    "id": "2026-12-31-zerodha-kite-expired-futures-replacement",
    "d": "2026-12-31",
    "who": "Zerodha",
