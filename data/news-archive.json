@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-31-sebi-sme-ipo-rules-notified",
+   "d": "2026-12-31",
+   "who": "SEBI",
+   "tag": "Rule change",
+   "title": "SEBI notifies SME IPO rules, with new minimum application due around 30 March",
+   "body": "The Gazette notification dated 30 December sets the minimum SME IPO application at four lots of at least ₹25,000 each, or ₹1 lakh. The change takes effect on the 90th day after publication, around 30 March 2027, and SEBI may let issuers opt in from a date it specifies.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-issue-of-capital-and-disclosure-requirements-second-amendment-regulations-2026_106564.html",
+   "addedAt": "2026-12-31T10:12:07Z"
+  },
+  {
    "id": "2026-12-31-zerodha-cdsl-tpin-android-13",
    "d": "2026-12-31",
    "who": "Zerodha",
