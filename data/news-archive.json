@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-31-zerodha-kite-expired-futures-replacement",
+   "d": "2026-12-31",
+   "who": "Zerodha",
+   "tag": "New product",
+   "title": "Kite now replaces expired futures in your marketwatch automatically",
+   "body": "Zerodha's Kite now swaps an expired futures contract in a user's marketwatch for the next expiry, on the day after expiry. Earlier the expired contract was removed and users had to add the next one themselves.",
+   "srcName": "Zerodha Z-Connect",
+   "srcUrl": "https://zerodha.com/z-connect/updates/automatic-replacement-of-expired-futures-contracts",
+   "addedAt": "2026-12-31T13:11:43Z"
+  },
+  {
    "id": "2026-12-31-sebi-sme-ipo-rules-notified",
    "d": "2026-12-31",
    "who": "SEBI",
