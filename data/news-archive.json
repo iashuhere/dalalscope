@@ -2,6 +2,17 @@
  "note": "Every headline that has appeared in news.json, kept so broker pages keep their news after it drops out of the latest 40. Maintained by scripts/update_data.py archive.",
  "items": [
   {
+   "id": "2026-12-31-zerodha-cdsl-tpin-android-13",
+   "d": "2026-12-31",
+   "who": "Zerodha",
+   "tag": "Outage",
+   "title": "CDSL issue may block sell authorisation in Kite on older Android phones",
+   "body": "Zerodha said on the morning of 31 December that Kite app users on Android 13 or older may have trouble with TPIN authorisation because of an issue at CDSL. Until it is fixed, they can log in to Kite in a web browser and authorise their sales there.",
+   "srcName": "Zerodha Bulletin",
+   "srcUrl": "https://zerodha.com/marketintel/bulletin/466846/issue-with-cdsl-authorisation-on-some-devices",
+   "addedAt": "2026-12-31T05:11:14Z"
+  },
+  {
    "id": "2026-12-30-zerodha-quarterly-settlement-january",
    "d": "2026-12-30",
    "who": "Zerodha",
