@@ -1026,6 +1026,17 @@ html { scroll-padding-top: 76px; }
 :root[data-theme="light"] .hm-ph-i { background: #E5483A; }
 :root[data-theme="light"] .hm-ph-go { color: #C23A2C; }
 
+/* LaunchPad India badge, home-page footer (our own markup, no third-party request) */
+.foot-lp { margin: 10px 0 0; }
+.foot-lp a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 14px 5px 10px; box-sizing: border-box; background: #FFFFFF; border: 2px solid #F97316; border-radius: 12px; color: #0F172A; text-decoration: none; line-height: 1.1; }
+.foot-lp a:hover { background: #FFF4EA; }
+.foot-lp a:focus-visible { outline: 2px solid var(--lock); outline-offset: 2px; }
+.foot-lp svg { flex: none; width: 24px; height: 24px; fill: #EA6A12; }
+.foot-lp span { display: flex; flex-direction: column; gap: 2px; }
+.foot-lp small { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #57534E; }
+.foot-lp b { font-size: 1rem; font-weight: 700; }
+.foot-lp i { font-style: normal; color: #C2500A; }
+
 /* other charges (broker pages) and the hidden-charges hub */
 .oc-t { min-width: 600px; }
 .oc-t th abbr { text-decoration: none; cursor: help; }

@@ -63,6 +63,10 @@ const REPORT_ATTRS = REPORT_URL.startsWith('mailto:') ? '' : ' target="_blank" r
 const PH_CFG = CONFIG.productHunt || {};
 const PH_URL = /^https:\/\/www\.producthunt\.com\/[^\s"'<>]+$/.test(PH_CFG.url || '') && (process.env.PH_PREVIEW === '1' || !PH_CFG.from || Date.now() >= Date.parse(PH_CFG.from)) ? PH_CFG.url : '';
 const PH_BADGE = PH_URL ? `<a class="hm-ph" href="${esc(PH_URL)}" target="_blank" rel="noopener"><span class="hm-ph-i" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 2.2l4.2 7H1.8z"/></svg></span><span>We’re on <b>Product Hunt</b></span><span class="hm-ph-go" aria-hidden="true">→</span></a>` : '';
+/* LaunchPad India badge, home-page footer only: our own markup, so visitors' browsers make no request to their server */
+const LP_CFG = CONFIG.launchPadIndia || {};
+const LP_URL = /^https:\/\/launchpadindia\.co\/[^\s"'<>]+$/.test(LP_CFG.url || '') ? LP_CFG.url : '';
+const LP_BADGE = LP_URL ? `<p class="foot-lp"><a href="${esc(LP_URL)}" target="_blank" rel="nofollow noopener" aria-label="Featured on LaunchPad India"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M21 3c-5.2-.3-9.300 1.300-12 5.300L5 8.800 2.800 12.300l4.200.9 3.800 3.800.9 4.200 3.500-2.200.5-4c4-2.700 5.600-6.800 5.300-12zM15.500 6.500a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5.800 15.700l2.500 2.500c-.9 1.700-2.900 2.700-5.300 2.800.1-2.400 1.100-4.400 2.800-5.300z"/></svg><span><small>Featured on</small><b>LaunchPad<i>India</i></b></span></a></p>` : '';
 function siteLinks(root) {
   return [`<li><a href="${root}cheapest-broker/">Cheapest broker by segment</a></li>`, `<li><a href="${root}compare/">Compare brokers</a></li>`, `<li><a href="${root}switch/">Switch savings calculator</a></li>`, `<li><a href="${root}hidden-charges/">Hidden broker charges</a></li>`, `<li><a href="${root}crypto/">Crypto exchange fees</a></li>`, `<li><a href="${root}report/">Broker charges report</a></li>`, `<li><a href="${root}about/">About DalalScope</a></li>`, `<li><a href="${root}how-we-calculate/">How we calculate</a></li>`, `<li><a href="${root}privacy/">Privacy</a></li>`].concat(CONSENT ? ['<li><button type="button" class="foot-btn" data-ck-open>Cookie settings</button></li>'] : [])
     .concat(REPORT_URL ? [`<li><a href="${esc(REPORT_URL)}"${REPORT_ATTRS}>Report a wrong rate</a></li>`] : [])
@@ -329,7 +333,7 @@ function buildHome(preview) {
     MINE_OPTS: BROKERS.map((b) => `<option value="${esc(b.id)}">${esc(fullName(b))}</option>`).join(''),
     PLANS_SUB: esc(V.plansSub), PLIST: V.plist, SEG_CHIPS: segChips, CMP_CHIPS: cmpChips, NEWS: news,
     FAQ_SECTION: faqSection(items), RATES_SECTION: rateTable(root).replace(' id="rate-cards"', ''),
-    BROKER_LINKS: brokerLinks, SITE_LINKS: siteLinks(root), PH_BADGE,
+    BROKER_LINKS: brokerLinks, SITE_LINKS: siteLinks(root), PH_BADGE, LP_BADGE,
   };
   let body = read(path.join(SRC, '_body.html')).replace(/\{\{([A-Z0-9_]+)\}\}/g, (m, k) => { if (!(k in fill)) throw new Error('home template: no value for ' + k); return fill[k]; });
   const seedTag = `<script>window.__SEED=${JSON.stringify(seed).replace(/</g, '\\u003c')};</script>`;
