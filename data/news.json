@@ -1,6 +1,17 @@
 {
- "updatedAt": "2026-12-31T23:13:21Z",
+ "updatedAt": "2027-01-01T11:12:02Z",
  "items": [
+  {
+   "id": "2027-01-01-shoonya-finvasia-sebi-cyber-fine",
+   "d": "2027-01-01",
+   "who": "Shoonya",
+   "tag": "Penalty",
+   "title": "SEBI fines Shoonya's parent Finvasia ₹1 lakh over cybersecurity lapses",
+   "body": "A SEBI inspection covering January to September 2024 found gaps in capacity monitoring, data-leak prevention and firewall log retention at Finvasia Securities, which runs Shoonya. The order notes the broker has since taken corrective steps. It has 45 days to pay.",
+   "srcName": "SEBI",
+   "srcUrl": "https://www.sebi.gov.in/enforcement/orders/jan-2027/adjudication-order-in-the-matter-of-thematic-inspection-of-finvasia-securities-private-limited_106603.html",
+   "addedAt": "2027-01-01T11:12:02Z"
+  },
   {
    "id": "2026-12-31-sebi-jhp-securities-order-records-fine",
    "d": "2026-12-31",
@@ -429,17 +440,6 @@
    "srcName": "NDTV Profit",
    "srcUrl": "https://www.ndtvprofit.com/markets/nse-revises-market-timings-from-today-what-changes-for-stocks-and-f-o-traders-12427143",
    "addedAt": "2026-12-07T07:12:31Z"
-  },
-  {
-   "id": "2026-12-03-industry-bse-msci-india-derivatives",
-   "d": "2026-12-03",
-   "who": "Industry",
-   "tag": "New product",
-   "title": "SEBI clears BSE futures and options on the MSCI BSE India Index",
-   "body": "SEBI has approved cash-settled monthly futures and monthly options on the MSCI BSE India Index, which tracks 165 large and mid-cap stocks. BSE has not yet announced a launch date.",
-   "srcName": "Investing.com",
-   "srcUrl": "https://www.investing.com/news/stock-market-news/why-is-bse-stock-rallying-today-93CH-5063549",
-   "addedAt": "2026-12-03T10:12:08Z"
   }
  ]
 }
